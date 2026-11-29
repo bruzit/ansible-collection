@@ -26,6 +26,8 @@ provisioner:
     group_vars:
       all:
         nftables_enabled: true
+        # Inventories keep peer keys under this name; the role must not overwrite it
+        wireguard_public_key: kept
         wireguard_peers:
           - name: hub
             public_key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
