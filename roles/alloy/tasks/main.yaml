@@ -1,0 +1,59 @@
+---
+- name: Add Grafana apt repository
+  ansible.builtin.include_role:
+    name: bruzit.ansible.apt_source
+  vars:
+    apt_source_name: grafana
+    apt_source_uris: https://apt.grafana.com
+    apt_source_suites: stable
+    apt_source_components: main
+    apt_source_key_url: https://apt.grafana.com/gpg.key
+    apt_source_fingerprint: "B53A E77B ADB6 30A6 8304 6005 963F A277 1045 8545"
+
+- name: Install Grafana Alloy
+  become: true
+  ansible.builtin.apt:
+    name: alloy
+    state: present
+    update_cache: true
+  when: not ansible_check_mode
+
+- name: Stat the Alloy binary
+  ansible.builtin.stat:
+    path: /usr/bin/alloy
+  register: alloy_binary
+
+- name: Configure Alloy
+  when: alloy_binary.stat.exists
+  become: true
+  block:
+    - name: Install the token
+      ansible.builtin.copy:
+        content: "{{ alloy_token }}"
+        dest: /etc/alloy/token
+        owner: root
+        group: alloy
+        mode: "0640"
+      no_log: true
+
+    - name: Configure config.alloy
+      ansible.builtin.template:
+        src: config.alloy.j2
+        dest: /etc/alloy/config.alloy
+        owner: root
+        group: alloy
+        mode: "0640"
+        validate: alloy fmt %s
+      notify: Reload Alloy
+
+    - name: Detect running systemd
+      ansible.builtin.stat:
+        path: /run/systemd/system
+      register: alloy_systemd
+
+    - name: Enable and start Alloy
+      ansible.builtin.systemd_service:
+        name: alloy
+        enabled: true
+        state: started
+      when: alloy_systemd.stat.exists

@@ -1,0 +1,12 @@
+---
+- name: Gather service facts
+  ansible.builtin.service_facts:
+  listen: Reload Alloy
+
+- name: Reload alloy
+  become: true
+  ansible.builtin.systemd_service:
+    name: alloy
+    state: reloaded
+  when: ansible_facts.services['alloy.service'].state | default('') == 'running'
+  listen: Reload Alloy

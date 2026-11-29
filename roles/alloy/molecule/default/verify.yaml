@@ -1,0 +1,45 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Query the alloy package status
+      ansible.builtin.command: dpkg-query -W -f=${Status} alloy
+      register: alloy_status
+      changed_when: false
+
+    - name: Stat the token and config.alloy
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: alloy_files
+      loop:
+        - /etc/alloy/token
+        - /etc/alloy/config.alloy
+
+    - name: Read config.alloy
+      ansible.builtin.slurp:
+        src: /etc/alloy/config.alloy
+      register: alloy_config
+
+    # Exit 124 means Alloy was still running when the timeout hit, so every component loaded
+    - name: Run Alloy with config.alloy
+      ansible.builtin.command: >-
+        timeout 15 alloy run --storage.path=/tmp/alloy --server.http.listen-addr=127.0.0.1:12345
+        /etc/alloy/config.alloy
+      register: alloy_run
+      changed_when: false
+      failed_when: alloy_run.rc != 124
+
+    - name: Assert the Alloy setup
+      vars:
+        alloy_config_text: "{{ alloy_config.content | b64decode }}"
+      ansible.builtin.assert:
+        that:
+          - alloy_status.stdout == 'install ok installed'
+          - alloy_files.results | map(attribute='stat.mode') | unique == ['0640']
+          - alloy_files.results | map(attribute='stat.gr_name') | unique == ['alloy']
+          - alloy_config_text is not search('foo-token')
+          - alloy_config_text is search('url = "https://prometheus.example.com/api/prom/push"')
+          - alloy_config_text is search('url = "https://loki.example.com/loki/api/v1/push"')

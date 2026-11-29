@@ -1,0 +1,10 @@
+---
+provisioner:
+  inventory:
+    group_vars:
+      all:
+        alloy_metrics_url: https://prometheus.example.com/api/prom/push
+        alloy_metrics_username: "1000"
+        alloy_logs_url: https://loki.example.com/loki/api/v1/push
+        alloy_logs_username: "2000"
+        alloy_token: foo-token
