@@ -14,14 +14,14 @@
 - name: Read the public key
   become: true
   ansible.builtin.shell: wg pubkey </etc/wireguard/wg0.key
-  register: wireguard_public_key
+  register: wireguard_pubkey
   changed_when: false
   check_mode: false
-  failed_when: wireguard_public_key.rc != 0 and not ansible_check_mode
+  failed_when: wireguard_pubkey.rc != 0 and not ansible_check_mode
 
 - name: Show the public key
   ansible.builtin.debug:
-    msg: "{{ inventory_hostname }} wg0 public key: {{ wireguard_public_key.stdout }}"
+    msg: "{{ inventory_hostname }} wg0 public key: {{ wireguard_pubkey.stdout }}"
 
 - name: Install the preshared keys
   become: true
