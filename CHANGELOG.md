@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.79.0](https://github.com/bruzit/ansible-collection/compare/v0.78.2...v0.79.0) (2026-11-29)
+
+### Features
+
+* **alloy:** add role shipping host metrics and journal to prometheus and loki ([37fa365](https://github.com/bruzit/ansible-collection/commit/37fa3655b3ad0f8bd8c193af7bfc6fe0d73fb48c))
+
 ## [0.78.2](https://github.com/bruzit/ansible-collection/compare/v0.78.1...v0.78.2) (2026-11-29)
 
 ### Bug Fixes
