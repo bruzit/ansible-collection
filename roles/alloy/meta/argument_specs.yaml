@@ -1,0 +1,33 @@
+---
+argument_specs:
+  main:
+    short_description: Grafana Alloy shipping host metrics and the journal to Prometheus and Loki push endpoints.
+    description:
+      - Node metrics via C(prometheus.exporter.unix) to Prometheus remote write, the systemd journal to Loki, both
+        with basic auth and the same token.
+      - The token goes to C(/etc/alloy/token), read by C(local.file), so C(config.alloy) holds no secret and a new
+        token applies without a restart.
+      - MAC addresses, hardware serials and UUIDs are dropped from metric labels, MAC addresses in log lines replaced
+        by C(<mac>).
+    options:
+      alloy_metrics_url:
+        type: str
+        required: true
+        description: Prometheus remote write URL, e.g. C(https://prometheus.example.com/api/prom/push).
+      alloy_metrics_username:
+        type: str
+        required: true
+        description: Basic auth user of the metrics endpoint, e.g. the Grafana Cloud Prometheus instance ID.
+      alloy_logs_url:
+        type: str
+        required: true
+        description: Loki push URL, e.g. C(https://loki.example.com/loki/api/v1/push).
+      alloy_logs_username:
+        type: str
+        required: true
+        description: Basic auth user of the logs endpoint, e.g. the Grafana Cloud Loki user ID.
+      alloy_token:
+        type: str
+        required: true
+        no_log: true
+        description: Basic auth password of both endpoints, e.g. a per-host token from a password manager lookup.

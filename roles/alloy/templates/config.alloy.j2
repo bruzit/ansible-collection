@@ -1,0 +1,76 @@
+local.file "token" {
+  filename  = "/etc/alloy/token"
+  is_secret = true
+}
+
+prometheus.exporter.unix "node" { }
+
+prometheus.scrape "node" {
+  targets    = prometheus.exporter.unix.node.targets
+  job_name   = "node"
+  forward_to = [prometheus.relabel.scrub.receiver]
+}
+
+// node_network_info carries MACs as address and broadcast
+prometheus.relabel "scrub" {
+  rule {
+    action = "labeldrop"
+    regex  = "address|broadcast|.*_(serial|uuid)"
+  }
+  forward_to = [prometheus.remote_write.default.receiver]
+}
+
+prometheus.remote_write "default" {
+  endpoint {
+    url = "{{ alloy_metrics_url }}"
+
+    basic_auth {
+      username = "{{ alloy_metrics_username }}"
+      password = local.file.token.content
+    }
+  }
+}
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    target_label  = "syslog_identifier"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "level"
+  }
+}
+
+loki.source.journal "journal" {
+  relabel_rules = loki.relabel.journal.rules
+  labels        = {job = "journal", instance = constants.hostname}
+  forward_to    = [loki.process.scrub.receiver]
+}
+
+loki.process "scrub" {
+  stage.replace {
+    expression = "(?i)((?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2})"
+    replace    = "<mac>"
+  }
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "{{ alloy_logs_url }}"
+
+    basic_auth {
+      username = "{{ alloy_logs_username }}"
+      password = local.file.token.content
+    }
+  }
+}
