@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.78.1](https://github.com/bruzit/ansible-collection/compare/v0.78.0...v0.78.1) (2026-11-29)
+
+### Bug Fixes
+
+* **ssh_server:** allow out replies of sessions predating conntrack ([b5a8824](https://github.com/bruzit/ansible-collection/commit/b5a88243efe8bb35348006cfe0a9376e750a4b00))
+
 ## [0.78.0](https://github.com/bruzit/ansible-collection/compare/v0.77.0...v0.78.0) (2026-11-28)
 
 ### Features
