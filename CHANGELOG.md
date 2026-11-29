@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.78.2](https://github.com/bruzit/ansible-collection/compare/v0.78.1...v0.78.2) (2026-11-29)
+
+### Bug Fixes
+
+* **wireguard:** register public key apart from inventory peer keys ([5276882](https://github.com/bruzit/ansible-collection/commit/5276882bb38b38b44e32cfb364093d3b5ce5fa77))
+
 ## [0.78.1](https://github.com/bruzit/ansible-collection/compare/v0.78.0...v0.78.1) (2026-11-29)
 
 ### Bug Fixes
