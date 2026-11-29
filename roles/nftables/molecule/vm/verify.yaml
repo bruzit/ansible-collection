@@ -34,7 +34,7 @@
           - nftables_table.stdout is search('hook output priority filter; policy accept;')
           - nftables_table.stdout is search('hook forward priority filter; policy accept;')
           - nftables_table.stdout is search('chain allow_in {\s+tcp dport (\{ )?22( \})? accept\s+}')
-          - nftables_table.stdout is search('chain allow_out {\s+tcp dport \{ 80, 443 \} accept\s+tcp dport 22 accept\s+}')
+          - nftables_table.stdout is search('chain allow_out {\s+tcp dport \{ 80, 443 \} accept\s+tcp dport 22 accept\s+tcp sport (\{ )?22( \})? accept\s+}')
           - nftables_service.status.UnitFileState == 'enabled'
           - nftables_service.status.ActiveState == 'active'
           - nftables_service.status.ExecStop is search('nft delete table inet bruzit')

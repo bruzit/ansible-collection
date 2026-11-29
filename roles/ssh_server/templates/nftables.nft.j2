@@ -1,5 +1,11 @@
+{% set ports = ssh_server_effective.stdout | default('') | regex_findall('^port ([0-9]+)$', multiline=True) | default(['22'], true) | join(', ') %}
 table inet bruzit {
 	chain allow_in {
-		tcp dport { {{ ssh_server_effective.stdout | default('') | regex_findall('^port ([0-9]+)$', multiline=True) | default(['22'], true) | join(', ') }} } accept
+		tcp dport { {{ ports }} } accept
+	}
+
+	# Sessions open before conntrack first loads look new to it, so their replies need their own rule
+	chain allow_out {
+		tcp sport { {{ ports }} } accept
 	}
 }
