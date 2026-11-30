@@ -1,4 +1,11 @@
 ---
 argument_specs:
   main:
-    short_description: Install the OpenSSH client and keep idle sessions alive.
+    short_description: Install the OpenSSH client, keep idle sessions alive and install the system-wide known hosts.
+    options:
+      ssh_client_known_hosts_src:
+        type: path
+        default: ""
+        description:
+          - OpenSSH known_hosts file on the controller, installed as C(/etc/ssh/ssh_known_hosts), replacing it whole.
+          - Empty leaves C(/etc/ssh/ssh_known_hosts) alone.

@@ -20,3 +20,28 @@
         that:
           - (ssh_client_dropin.content | b64decode) == "ServerAliveInterval 60\n"
           - "'serveraliveinterval 60' in ssh_client_effective.stdout_lines"
+
+    - name: Read the system-wide known hosts
+      ansible.builtin.slurp:
+        src: /etc/ssh/ssh_known_hosts
+      register: ssh_client_known_hosts
+
+    - name: Stat the system-wide known hosts
+      ansible.builtin.stat:
+        path: /etc/ssh/ssh_known_hosts
+      register: ssh_client_known_hosts_stat
+
+    - name: Assert the system-wide known hosts equal the fixture
+      ansible.builtin.assert:
+        that:
+          - (ssh_client_known_hosts.content | b64decode) == lookup('ansible.builtin.file', ssh_client_known_hosts_src, rstrip=false)
+          - ssh_client_known_hosts_stat.stat.mode == "0644"
+          - ssh_client_known_hosts_stat.stat.pw_name == "root"
+          - ssh_client_known_hosts_stat.stat.gr_name == "root"
+
+    - name: Look up hosts in the system-wide known hosts
+      ansible.builtin.command: ssh-keygen -F {{ item }} -f /etc/ssh/ssh_known_hosts
+      changed_when: false
+      loop:
+        - foo.example
+        - 2001:db8::10

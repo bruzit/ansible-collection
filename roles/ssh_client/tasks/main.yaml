@@ -15,3 +15,16 @@
     owner: root
     group: root
     mode: "0644"
+
+# ssh-keygen -l silently skips unparseable and @-marker lines; a count mismatch rejects them
+- name: Install the system-wide known hosts
+  become: true
+  ansible.builtin.copy:
+    src: "{{ ssh_client_known_hosts_src }}"
+    dest: /etc/ssh/ssh_known_hosts
+    owner: root
+    group: root
+    mode: "0644"
+    validate: >-
+      sh -c 'test "$(ssh-keygen -l -f "$1" | wc -l)" -eq "$(grep -cEv "^[[:space:]]*(#|$)" "$1")"' sh %s
+  when: ssh_client_known_hosts_src | length > 0
