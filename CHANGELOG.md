@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.79.3](https://github.com/bruzit/ansible-collection/compare/v0.79.2...v0.79.3) (2026-11-30)
+
+### Bug Fixes
+
+* **nfs_client:** keep automounts armed after failed mounts at boot ([698d745](https://github.com/bruzit/ansible-collection/commit/698d745e1417f5762abf1e32410890a06f0d562f))
+
 ## [0.79.2](https://github.com/bruzit/ansible-collection/compare/v0.79.1...v0.79.2) (2026-11-30)
 
 ### Bug Fixes
