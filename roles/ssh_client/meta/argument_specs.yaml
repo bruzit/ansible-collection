@@ -1,0 +1,4 @@
+---
+argument_specs:
+  main:
+    short_description: Install the OpenSSH client and keep idle sessions alive.

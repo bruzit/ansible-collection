@@ -1,0 +1,17 @@
+---
+- name: Install OpenSSH client
+  become: true
+  ansible.builtin.apt:
+    name: openssh-client
+    state: present
+
+# ssh_config includes ssh_config.d before its Host * block and ssh keeps the first value, so ~/.ssh/config still overrides
+- name: Keep idle SSH sessions alive
+  become: true
+  ansible.builtin.copy:
+    content: |
+      ServerAliveInterval 60
+    dest: /etc/ssh/ssh_config.d/10-bruzit.conf
+    owner: root
+    group: root
+    mode: "0644"
