@@ -57,6 +57,25 @@
   notify: Remind to restart WSL
   when: wsl_conf_stat.stat.exists
 
+- name: Detect running systemd
+  ansible.builtin.stat:
+    path: /run/systemd/system
+  register: wsl_systemd_running
+
+# systemd-binfmt stays: it registers binfmt.d entries such as qemu-user-binfmt.
+- name: Mask units that fail under WSL
+  become: true
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    masked: true
+  loop:
+    - systemd-remount-fs.service
+    - iscsid.socket
+    - tpm-udev.service
+    - getty@tty1.service
+    - networkd-dispatcher.service
+  when: wsl_systemd_running.stat.exists
+
 - name: Create the needrestart drop-in directory
   become: true
   ansible.builtin.file:
