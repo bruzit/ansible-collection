@@ -63,6 +63,28 @@
   loop: [sleep.target, suspend.target, hibernate.target, hybrid-sleep.target]
   when: kodi_systemd.stat.exists
 
+- name: Create the sleep config directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/systemd/sleep.conf.d
+    state: directory
+    mode: "0755"
+  register: kodi_sleep_dir
+
+# logind then reports CanSuspend no, so Kodi hides suspend and blanks the display when idle instead.
+- name: Disallow sleep in logind
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/systemd/sleep.conf.d/kodi.conf
+    mode: "0644"
+    content: |
+      [Sleep]
+      AllowSuspend=no
+      AllowHibernation=no
+      AllowHybridSleep=no
+      AllowSuspendThenHibernate=no
+  when: not (ansible_check_mode and kodi_sleep_dir is changed)
+
 # Check mode on a fresh host has no unit file to enable or start.
 - name: Enable Kodi
   become: true
