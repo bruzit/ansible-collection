@@ -24,3 +24,31 @@
   loop_control:
     label: "{{ item.path }}"
   notify: Activate the NFS automounts
+
+# A boot-time access before the network is up exhausts the default start limit and leaves the automount failed for good
+- name: Create the NFS mount unit drop-in directories
+  become: true
+  ansible.builtin.file:
+    path: /etc/systemd/system/{{ item.path | trim('/') | replace('-', '\x2d') | replace('/', '-') }}.mount.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop: "{{ nfs_client_mounts }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Remove the start limit of the NFS mount units
+  become: true
+  ansible.builtin.copy:
+    content: |
+      [Unit]
+      StartLimitIntervalSec=0
+    dest: /etc/systemd/system/{{ item.path | trim('/') | replace('-', '\x2d') | replace('/', '-') }}.mount.d/nfs-client.conf
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ nfs_client_mounts }}"
+  loop_control:
+    label: "{{ item.path }}"
+  notify: Activate the NFS automounts
