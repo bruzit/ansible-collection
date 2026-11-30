@@ -17,6 +17,19 @@
           - nfs_client_fstab.stdout_lines[0] is match('foo\.example:/foo\s+/mnt/foo\s+nfs\s+ro,soft,timeo=100,retrans=2,nofail,_netdev,x-systemd.automount$')
           - nfs_client_fstab.stdout_lines[1] is match('bar\.example:/bar\s+/mnt/foo-bar\s+nfs\s+rw,hard,nofail,_netdev,x-systemd.automount$')
 
+    - name: Read the NFS mount unit drop-ins
+      ansible.builtin.slurp:
+        src: /etc/systemd/system/{{ item }}.mount.d/nfs-client.conf
+      loop: [mnt-foo, 'mnt-foo\x2dbar']
+      register: nfs_client_dropins
+
+    - name: Assert the mount units have no start limit
+      ansible.builtin.assert:
+        that: (item.content | b64decode) == '[Unit]\nStartLimitIntervalSec=0\n'
+      loop: "{{ nfs_client_dropins.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
     - name: Check mount.nfs
       ansible.builtin.stat:
         path: /usr/sbin/mount.nfs
