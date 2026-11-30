@@ -6,5 +6,6 @@ kodi_settings: >-
     ([{'id': 'videoscreen.monitor', 'value': kodi_monitor}] if kodi_monitor else [])
     + ([{'id': 'audiooutput.audiodevice', 'value': kodi_audio_device}] if kodi_audio_device else [])
     + [{'id': 'services.webserver', 'value': kodi_remote}, {'id': 'services.esallinterfaces', 'value': kodi_remote}]
+    + [{'id': 'powermanagement.shutdowntime', 'value': '0'}, {'id': 'powermanagement.displaysoff', 'value': '10'}]
     + ([{'id': 'services.webserverpassword', 'value': kodi_webserver_password}] if kodi_webserver_password else [])
   }}
