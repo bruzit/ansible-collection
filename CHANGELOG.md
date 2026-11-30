@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.79.2](https://github.com/bruzit/ansible-collection/compare/v0.79.1...v0.79.2) (2026-11-30)
+
+### Bug Fixes
+
+* **wsl:** mask units unsupported under wsl ([fc09064](https://github.com/bruzit/ansible-collection/commit/fc090641e7c2498b6892d96581ee6432f9af5f46))
+
 ## [0.79.1](https://github.com/bruzit/ansible-collection/compare/v0.79.0...v0.79.1) (2026-11-30)
 
 ### Bug Fixes
