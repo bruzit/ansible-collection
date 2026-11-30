@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.79.4](https://github.com/bruzit/ansible-collection/compare/v0.79.3...v0.79.4) (2026-11-30)
+
+### Bug Fixes
+
+* **kodi:** disallow sleep in logind and turn display off when idle ([7f90959](https://github.com/bruzit/ansible-collection/commit/7f90959d7f3a682752e5f9a9d661cefc38b7c66c))
+
 ## [0.79.3](https://github.com/bruzit/ansible-collection/compare/v0.79.2...v0.79.3) (2026-11-30)
 
 ### Bug Fixes
