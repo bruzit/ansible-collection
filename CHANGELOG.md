@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.80.0](https://github.com/bruzit/ansible-collection/compare/v0.79.4...v0.80.0) (2026-11-30)
+
+### Features
+
+* **ssh_client:** add role keeping idle ssh sessions alive ([bae70b7](https://github.com/bruzit/ansible-collection/commit/bae70b7eb06ea9c3f4dbee745f375897ee85090b))
+* **ssh_client:** install known hosts from a registry file ([8d70f27](https://github.com/bruzit/ansible-collection/commit/8d70f2716cdff41a5be7d8aa38f411424d524b58))
+
 ## [0.79.4](https://github.com/bruzit/ansible-collection/compare/v0.79.3...v0.79.4) (2026-11-30)
 
 ### Bug Fixes
