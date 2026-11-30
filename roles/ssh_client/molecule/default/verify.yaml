@@ -1,0 +1,22 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read the drop-in
+      ansible.builtin.slurp:
+        src: /etc/ssh/ssh_config.d/10-bruzit.conf
+      register: ssh_client_dropin
+
+    - name: Read the effective SSH client configuration
+      ansible.builtin.command: ssh -G foo.example
+      register: ssh_client_effective
+      changed_when: false
+
+    - name: Assert the drop-in and the effective configuration
+      ansible.builtin.assert:
+        that:
+          - (ssh_client_dropin.content | b64decode) == "ServerAliveInterval 60\n"
+          - "'serveraliveinterval 60' in ssh_client_effective.stdout_lines"
