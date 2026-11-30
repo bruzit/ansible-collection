@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.79.1](https://github.com/bruzit/ansible-collection/compare/v0.79.0...v0.79.1) (2026-11-30)
+
+### Bug Fixes
+
+* **nftables:** allow igmp and skip logging broadcast and multicast drops ([dda20f9](https://github.com/bruzit/ansible-collection/commit/dda20f9c7a03b0e3794cbd1725a9a4c681ec265c))
+
 ## [0.79.0](https://github.com/bruzit/ansible-collection/compare/v0.78.2...v0.79.0) (2026-11-29)
 
 ### Features
