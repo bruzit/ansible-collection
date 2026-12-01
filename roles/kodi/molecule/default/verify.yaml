@@ -98,5 +98,5 @@
           - "'<setting id=\"powermanagement.displaysoff\">10</setting>' in (kodi_settings.content | b64decode)"
           - kodi_sources_stat.stat.pw_name == 'kodi'
           - kodi_sources_stat.stat.mode == '0600'
-          - "kodi_video_source.matches == [{'path': '/mnt/nas0/mm/Videa/'}]"
+          - "kodi_video_source.matches == [{'path': '/mnt/foo/mm/Videa/'}]"
           - "kodi_music_source.matches == [{'name': 'Hudba & co'}]"

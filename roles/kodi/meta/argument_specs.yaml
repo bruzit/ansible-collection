@@ -40,4 +40,4 @@ argument_specs:
           path:
             type: str
             required: true
-            description: Directory, e.g. C(/mnt/nas0/mm/Videa).
+            description: Directory, e.g. C(/mnt/foo/mm/Videa).
