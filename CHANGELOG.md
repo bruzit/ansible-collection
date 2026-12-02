@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.81.0](https://github.com/bruzit/ansible-collection/compare/v0.80.0...v0.81.0) (2026-12-02)
+
+### Features
+
+* **claude:** add claude_voice installing sox for /voice ([b4f1716](https://github.com/bruzit/ansible-collection/commit/b4f1716edb7b4dfe4ae77df779689a8ff45f0791))
+
 ## [0.80.0](https://github.com/bruzit/ansible-collection/compare/v0.79.4...v0.80.0) (2026-11-30)
 
 ### Features
