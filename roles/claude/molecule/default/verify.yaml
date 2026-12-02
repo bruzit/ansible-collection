@@ -8,6 +8,12 @@
       register: claude_version
       changed_when: false
 
+    - name: Check SoX has PulseAudio support
+      ansible.builtin.shell: set -o pipefail && sox -h | grep -w pulseaudio
+      args:
+        executable: /bin/bash
+      changed_when: false
+
     - name: Read Claude Code user settings
       ansible.builtin.slurp:
         src: "{{ ansible_facts['env']['HOME'] }}/.claude/settings.json"
