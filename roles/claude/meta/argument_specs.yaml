@@ -1,7 +1,7 @@
 ---
 argument_specs:
   main:
-    short_description: Install Claude Code, latest, checksum verified, and deep-merge its user and project local settings.
+    short_description: Install Claude Code, latest, checksum verified, optionally its /voice recorder, and deep-merge its user and project local settings.
     options:
       claude_settings:
         type: dict
@@ -35,3 +35,9 @@ argument_specs:
             type: dict
             required: true
             description: Settings to merge.
+      claude_voice:
+        type: bool
+        default: false
+        description:
+          - Installs C(sox) and C(libsox-fmt-pulse), the audio recorder Claude Code C(/voice) needs (PulseAudio backend, required on WSLg).
+          - C(false) leaves both alone; nothing is removed.

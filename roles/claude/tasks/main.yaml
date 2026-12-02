@@ -44,6 +44,15 @@
         path: "/tmp/claude-{{ claude_version }}-{{ claude_platform }}"
         state: absent
 
+- name: Install Claude Code voice dependencies
+  when: claude_voice
+  become: true
+  ansible.builtin.apt:
+    name:
+      - sox
+      - libsox-fmt-pulse
+    state: present
+
 - name: Install Claude Code status line script
   when: claude_statusline_src is not none
   block:
