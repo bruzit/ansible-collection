@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.82.0](https://github.com/bruzit/ansible-collection/compare/v0.81.0...v0.82.0) (2026-12-03)
+
+### Features
+
+* **nfs_client:** link home nas directory to /mnt/nas for nfs_client_users ([585bd13](https://github.com/bruzit/ansible-collection/commit/585bd13a809356a7c77fb469e30166ec29346d9a))
+
 ## [0.81.0](https://github.com/bruzit/ansible-collection/compare/v0.80.0...v0.81.0) (2026-12-02)
 
 ### Features
