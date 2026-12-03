@@ -10,3 +10,4 @@ provisioner:
             ro: true
           - src: bar.example:/bar
             path: /mnt/foo-bar
+        nfs_client_users: [root]

@@ -21,3 +21,8 @@ argument_specs:
             type: bool
             default: false
             description: Mount read-only and soft; an unreachable server returns an I/O error instead of hanging. Read-write mounts are hard.
+      nfs_client_users:
+        type: list
+        elements: str
+        default: []
+        description: Accounts getting C(~/NAS) linked to C(/mnt/nas), the parent of the mount points.
