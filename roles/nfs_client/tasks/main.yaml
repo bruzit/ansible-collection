@@ -52,3 +52,18 @@
   loop_control:
     label: "{{ item.path }}"
   notify: Activate the NFS automounts
+
+- name: Read the account entries
+  ansible.builtin.getent:
+    database: passwd
+  when: nfs_client_users | length > 0
+
+- name: Link ~/NAS to /mnt/nas
+  become: true
+  ansible.builtin.file:
+    src: /mnt/nas
+    path: "{{ ansible_facts.getent_passwd[item][4] }}/NAS"
+    state: link
+    force: true
+    owner: "{{ item }}"
+  loop: "{{ nfs_client_users }}"

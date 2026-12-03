@@ -30,6 +30,17 @@
       loop_control:
         label: "{{ item.item }}"
 
+    - name: Read ~/NAS
+      ansible.builtin.stat:
+        path: /root/NAS
+      register: nfs_client_link
+
+    - name: Assert ~/NAS links to /mnt/nas
+      ansible.builtin.assert:
+        that:
+          - nfs_client_link.stat.islnk
+          - nfs_client_link.stat.lnk_source == '/mnt/nas'
+
     - name: Check mount.nfs
       ansible.builtin.stat:
         path: /usr/sbin/mount.nfs
