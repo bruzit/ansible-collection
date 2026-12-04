@@ -1,0 +1,13 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: ../../../../.config/molecule/prepare.yaml
+
+- name: Install the KConfig CLI
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Install kreadconfig
+      ansible.builtin.apt:
+        name: "{{ 'libkf5config-bin' if ansible_facts['distribution_version'] is version('26.04', '<') else 'libkf6config-bin' }}"
+        state: present
