@@ -17,10 +17,10 @@
         path: /mnt/foo/mm/Hudba/
 
   pre_tasks:
-    # Ubuntu Server ships systemd; the container image does not, and it brings the render and input groups.
-    - name: Install systemd
+    # Ubuntu Server ships systemd and udev; the container image does not, and udev brings the render and input groups.
+    - name: Install systemd and udev
       ansible.builtin.apt:
-        name: systemd
+        name: [systemd, udev]
         state: present
 
     - name: Read the Kodi settings directory
