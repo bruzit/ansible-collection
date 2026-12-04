@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.83.0](https://github.com/bruzit/ansible-collection/compare/v0.82.1...v0.83.0) (2026-12-04)
+
+### Features
+
+* **nftables:** allow http and https out and pin dhcp client ports ([10d0b27](https://github.com/bruzit/ansible-collection/commit/10d0b2745ba4887a3274bab74ad26b07e34b8570))
+
 ## [0.82.1](https://github.com/bruzit/ansible-collection/compare/v0.82.0...v0.82.1) (2026-12-04)
 
 ### Bug Fixes
