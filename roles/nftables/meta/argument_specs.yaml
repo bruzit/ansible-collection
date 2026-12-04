@@ -9,8 +9,9 @@ argument_specs:
         three empty accept chains; otherwise it is kept with a warning.
       - Baseline every host needs. In - loopback, established/related, ICMP and ICMPv6 essentials (ND, RA, MLD
         query, packet-too-big, time-exceeded, parameter-problem), IGMP, DHCPv4 and DHCPv6 client replies. Out - loopback,
-        established/related, ICMP, IGMP, ICMPv6, DNS (53, DNS over TLS 853), NTP (123, NTS key exchange 4460), DHCP.
-        Forward - established/related. Postrouting - source NAT, empty. Everything else is opened by the rules of the roles that need it, see the
+        established/related, ICMP, IGMP, ICMPv6, DNS (53, DNS over TLS 853), NTP (123, NTS key exchange 4460),
+        DHCP (client port 68 to 67, 546 to 547), HTTP (80), HTTPS (443). Forward - established/related.
+        Postrouting - source NAT, empty. Everything else is opened by the rules of the roles that need it, see the
         C(rules) entry point.
       - Unmatched packets are logged, rate-limited, to the kernel log with the prefix C(bruzit-drop-in),
         C(bruzit-drop-out) (with the socket UID) or C(bruzit-drop-fwd), then accepted in audit mode or dropped in

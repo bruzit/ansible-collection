@@ -15,10 +15,12 @@ nftables_traffic_probes:
   - {direction: out, proto: icmp, family: ipv6, expect: pass}
   - {direction: out, proto: udp, port: 53, family: ipv4, expect: pass}
   - {direction: out, proto: udp, port: 53, family: ipv6, expect: pass}
-  - {direction: out, proto: udp, port: 67, family: ipv4, expect: pass}
+  - {direction: out, proto: udp, port: 67, family: ipv4, expect: pass, sport: 68}
+  - {direction: out, proto: udp, port: 67, family: ipv4, expect: drop, sport: 1068}
   - {direction: out, proto: udp, port: 123, family: ipv4, expect: pass}
   - {direction: out, proto: udp, port: 123, family: ipv6, expect: pass}
-  - {direction: out, proto: udp, port: 547, family: ipv6, expect: pass}
+  - {direction: out, proto: udp, port: 547, family: ipv6, expect: pass, sport: 546}
+  - {direction: out, proto: udp, port: 547, family: ipv6, expect: drop, sport: 1546}
   - {direction: out, proto: tcp, port: 53, family: ipv4, expect: pass}
   - {direction: out, proto: tcp, port: 53, family: ipv6, expect: pass}
   - {direction: out, proto: tcp, port: 853, family: ipv4, expect: pass}
@@ -27,10 +29,10 @@ nftables_traffic_probes:
   - {direction: out, proto: tcp, port: 4460, family: ipv6, expect: pass}
   - {direction: out, proto: tcp, port: 22, family: ipv4, expect: pass, rules: git}
   - {direction: out, proto: tcp, port: 22, family: ipv6, expect: pass, rules: git}
-  - {direction: out, proto: tcp, port: 80, family: ipv4, expect: pass, rules: apt}
-  - {direction: out, proto: tcp, port: 80, family: ipv6, expect: pass, rules: apt}
-  - {direction: out, proto: tcp, port: 443, family: ipv4, expect: pass, rules: apt}
-  - {direction: out, proto: tcp, port: 443, family: ipv6, expect: pass, rules: apt}
+  - {direction: out, proto: tcp, port: 80, family: ipv4, expect: pass}
+  - {direction: out, proto: tcp, port: 80, family: ipv6, expect: pass}
+  - {direction: out, proto: tcp, port: 443, family: ipv4, expect: pass}
+  - {direction: out, proto: tcp, port: 443, family: ipv6, expect: pass}
   - {direction: out, proto: tcp, port: 8080, family: ipv4, expect: drop}
   - {direction: out, proto: tcp, port: 8080, family: ipv6, expect: drop}
   # Allowed, but nothing listens there
