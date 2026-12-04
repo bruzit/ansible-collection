@@ -1,0 +1,29 @@
+---
+- name: Write the locked KDE settings
+  become: true
+  ansible.builtin.copy:
+    dest: "/etc/xdg/{{ item.name }}"
+    owner: root
+    group: root
+    mode: "0644"
+    content: "{{ item.content }}"
+  loop:
+    - name: kscreenlockerrc
+      content: |
+        [Daemon][$i]
+        Autolock=true
+        Lock=true
+        LockGrace=5
+        LockOnResume=true
+        RequirePassword=true
+        Timeout=15
+    - name: kded_device_automounterrc
+      content: |
+        [$i]
+        [General]
+        AutomountEnabled=false
+        AutomountOnLogin=false
+        AutomountOnPlugin=false
+        AutomountUnknownDevices=false
+  loop_control:
+    label: "{{ item.name }}"

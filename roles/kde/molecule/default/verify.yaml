@@ -1,0 +1,124 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+
+  vars:
+    kde_verify_kreadconfig: "kreadconfig{{ '5' if ansible_facts['distribution_version'] is version('26.04', '<') else '6' }}"
+    kde_verify_env:
+      HOME: /root
+      XDG_CONFIG_DIRS: ""
+
+  tasks:
+    - name: Stat the system-wide files
+      ansible.builtin.stat:
+        path: "/etc/xdg/{{ item }}"
+      register: kde_verify_stat
+      loop:
+        - kscreenlockerrc
+        - kded_device_automounterrc
+
+    - name: Assert owner and mode
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == 'root'
+          - item.stat.gr_name == 'root'
+          - item.stat.mode == '0644'
+      loop: "{{ kde_verify_stat.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Read the system-wide files
+      ansible.builtin.slurp:
+        src: "/etc/xdg/{{ item }}"
+      register: kde_verify_content
+      loop:
+        - kscreenlockerrc
+        - kded_device_automounterrc
+
+    - name: Assert the content
+      ansible.builtin.assert:
+        that:
+          - kde_verify_content.results[0].content | b64decode == kde_verify_screen_lock
+          - kde_verify_content.results[1].content | b64decode == kde_verify_automount
+      vars:
+        kde_verify_screen_lock: |
+          [Daemon][$i]
+          Autolock=true
+          Lock=true
+          LockGrace=5
+          LockOnResume=true
+          RequirePassword=true
+          Timeout=15
+        kde_verify_automount: |
+          [$i]
+          [General]
+          AutomountEnabled=false
+          AutomountOnLogin=false
+          AutomountOnPlugin=false
+          AutomountUnknownDevices=false
+
+    - name: Create the user config directory
+      ansible.builtin.file:
+        path: /root/.config
+        state: directory
+        mode: "0755"
+
+    - name: Write loosened user settings
+      ansible.builtin.copy:
+        dest: "/root/.config/{{ item.name }}"
+        content: "{{ item.content }}"
+        mode: "0644"
+      loop:
+        - name: kscreenlockerrc
+          content: |
+            [Daemon]
+            Autolock=false
+            Timeout=60
+            LockOnResume=false
+            LockGrace=600
+        - name: kded_device_automounterrc
+          content: |
+            [General]
+            AutomountOnPlugin=true
+            AutomountOnLogin=true
+            [Devices][foo]
+            ForceAttachAutomount=true
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Read the effective settings
+      ansible.builtin.command: >-
+        {{ kde_verify_kreadconfig }} --file {{ item.file }}
+        {% for g in item.groups %}--group {{ g }} {% endfor %}--key {{ item.key }}
+      environment: "{{ kde_verify_env }}"
+      register: kde_verify_values
+      changed_when: false
+      loop:
+        - {file: kscreenlockerrc, groups: [Daemon], key: Autolock, want: "true"}
+        - {file: kscreenlockerrc, groups: [Daemon], key: Timeout, want: "15"}
+        - {file: kscreenlockerrc, groups: [Daemon], key: LockOnResume, want: "true"}
+        - {file: kscreenlockerrc, groups: [Daemon], key: LockGrace, want: "5"}
+        - {file: kded_device_automounterrc, groups: [General], key: AutomountOnPlugin, want: "false"}
+        - {file: kded_device_automounterrc, groups: [General], key: AutomountOnLogin, want: "false"}
+      loop_control:
+        label: "{{ item.file }} {{ item.key }}"
+
+    - name: Assert the user cannot loosen the settings
+      ansible.builtin.assert:
+        that: item.stdout | trim == item.item.want
+      loop: "{{ kde_verify_values.results }}"
+      loop_control:
+        label: "{{ item.item.file }} {{ item.item.key }}"
+
+    - name: Read the per-device forcing
+      ansible.builtin.command: >-
+        {{ kde_verify_kreadconfig }} --file kded_device_automounterrc --group Devices --group foo --key ForceAttachAutomount
+      environment: "{{ kde_verify_env }}"
+      register: kde_verify_force
+      changed_when: false
+
+    - name: Assert the per-device forcing is ignored
+      ansible.builtin.assert:
+        that: kde_verify_force.stdout | trim in ['', 'false']

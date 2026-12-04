@@ -1,0 +1,10 @@
+---
+argument_specs:
+  main:
+    short_description: Lock KDE Plasma screen locking and removable-media automount system-wide.
+    description:
+      - Writes C(/etc/xdg/kscreenlockerrc) and C(/etc/xdg/kded_device_automounterrc), locked with Kiosk C([$i]), so
+        users' own settings in C(~/.config) are ignored.
+      - Screen locks after 15 minutes idle and on resume, with a password; 5 s grace.
+      - Removable media is never mounted on plug-in or login (CIS 10.3), per-device forcing included; mounting by
+        hand, e.g. from Dolphin, still works.
