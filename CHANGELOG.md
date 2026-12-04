@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.82.1](https://github.com/bruzit/ansible-collection/compare/v0.82.0...v0.82.1) (2026-12-04)
+
+### Bug Fixes
+
+* **kodi:** install udev in molecule for render and input groups ([d8341ee](https://github.com/bruzit/ansible-collection/commit/d8341eeb00ab665bbfc4d8c5cf0a34044933ee39))
+
 ## [0.82.0](https://github.com/bruzit/ansible-collection/compare/v0.81.0...v0.82.0) (2026-12-03)
 
 ### Features
