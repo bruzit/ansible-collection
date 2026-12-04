@@ -56,8 +56,10 @@ table inet bruzit {
 		ct state established,related accept
 		meta l4proto { icmp, igmp, ipv6-icmp } accept
 		# 853 DNS over TLS, 4460 NTS key exchange of chrony
-		udp dport { 53, 67, 123, 547 } accept
-		tcp dport { 53, 853, 4460 } accept
+		udp dport { 53, 123 } accept
+		udp sport 68 udp dport 67 accept
+		udp sport 546 udp dport 547 accept
+		tcp dport { 53, 80, 443, 853, 4460 } accept
 		jump allow_out
 {% if nftables_mode != 'quiet' %}
 		limit rate 10/minute burst 20 packets log prefix "bruzit-drop-out: " flags skuid

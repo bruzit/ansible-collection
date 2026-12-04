@@ -27,14 +27,17 @@
         name: nftables
       register: nftables_service
 
-    - name: Assert the audit ruleset with the drop-ins of ssh_server, apt and git
+    - name: Assert the audit ruleset with the drop-ins of ssh_server and git
       ansible.builtin.assert:
         that:
           - nftables_table.stdout is search('hook input priority filter; policy accept;')
           - nftables_table.stdout is search('hook output priority filter; policy accept;')
           - nftables_table.stdout is search('hook forward priority filter; policy accept;')
           - nftables_table.stdout is search('chain allow_in {\s+tcp dport (\{ )?22( \})? accept\s+}')
-          - nftables_table.stdout is search('chain allow_out {\s+tcp dport \{ 80, 443 \} accept\s+tcp dport 22 accept\s+tcp sport (\{ )?22( \})? accept\s+}')
+          - nftables_table.stdout is search('chain allow_out {\s+tcp dport 22 accept\s+tcp sport (\{ )?22( \})? accept\s+}')
+          - nftables_table.stdout is search('udp sport 68 udp dport 67 accept')
+          - nftables_table.stdout is search('udp sport 546 udp dport 547 accept')
+          - nftables_table.stdout is search('tcp dport \{ [^}]*\\b443\\b[^}]*\} accept')
           - nftables_service.status.UnitFileState == 'enabled'
           - nftables_service.status.ActiveState == 'active'
           - nftables_service.status.ExecStop is search('nft delete table inet bruzit')
@@ -101,11 +104,6 @@
     - name: Probe the audit matrix
       ansible.builtin.include_tasks: tasks/traffic.yaml
 
-    - name: Probe the audit matrix without apt
-      ansible.builtin.include_tasks: tasks/traffic.yaml
-      vars:
-        nftables_traffic_without: apt
-
     # Audit only, in enforce it cuts the SSH of Ansible
     - name: Probe the audit matrix without ssh_server
       ansible.builtin.include_tasks: tasks/traffic.yaml
@@ -157,11 +155,6 @@
       vars:
         nftables_traffic_without: git
 
-    - name: Probe the enforce matrix without apt
-      ansible.builtin.include_tasks: tasks/traffic.yaml
-      vars:
-        nftables_traffic_without: apt
-
     - name: Probe the enforce matrix without docker
       ansible.builtin.include_tasks: tasks/traffic.yaml
       vars:
@@ -190,7 +183,7 @@
         that:
           - nftables_table.stdout is search('hook output priority filter; policy drop;')
           - nftables_table.stdout is search('chain allow_in {\s+tcp dport (\{ )?22( \})? accept\s+}')
-          - nftables_table.stdout is search('tcp dport \{ 80, 443 \} accept')
+          - nftables_table.stdout is search('tcp dport \{ [^}]*\\b80\\b[^}]*\} accept')
 
 - name: Verify quiet mode
   hosts: all
