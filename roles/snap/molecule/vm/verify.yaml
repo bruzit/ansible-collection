@@ -1,0 +1,30 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read the system-wide refresh hold
+      ansible.builtin.command: snap get system refresh.hold
+      register: snap_verify_system_hold
+      changed_when: false
+      failed_when: false
+
+    - name: Read the refresh timer
+      ansible.builtin.command: snap refresh --time
+      register: snap_verify_time
+      changed_when: false
+
+    - name: Read snaps
+      ansible.builtin.command: snap list --unicode=never --color=never
+      register: snap_verify_list
+      changed_when: false
+
+    - name: Assert no refresh holds
+      ansible.builtin.assert:
+        that:
+          - snap_verify_system_hold.rc == 1
+          - snap_verify_time.stdout_lines | select('match', '^hold:') | length == 0
+          - snap_verify_list.stdout_lines[1:] | select('search', '\s([^\s,]+,)*held(,[^\s,]+)*$') | length == 0
+          - snap_verify_list.stdout_lines[1:] | select('match', '^hello-world\s') | length == 1

@@ -4,3 +4,41 @@
   ansible.builtin.package:
     name: snapd
     state: present
+
+- name: Detect running snapd
+  ansible.builtin.stat:
+    path: /run/snapd.socket
+  register: snap_socket
+
+- name: Remove refresh holds
+  when: snap_socket.stat.exists
+  become: true
+  block:
+    - name: Read the system-wide refresh hold
+      ansible.builtin.command: snap get system refresh.hold
+      register: snap_system_hold
+      changed_when: false
+      failed_when: snap_system_hold.rc not in [0, 1]
+      check_mode: false
+
+    - name: Read held snaps
+      ansible.builtin.command: snap list --unicode=never --color=never
+      register: snap_list
+      changed_when: false
+      check_mode: false
+
+    - name: Remove the system-wide refresh hold
+      ansible.builtin.command: snap refresh --unhold
+      when: snap_system_hold.rc == 0 and snap_system_hold.stdout | length > 0
+      changed_when: true
+
+    - name: Remove per-snap refresh holds
+      ansible.builtin.command:
+        argv: "{{ ['snap', 'refresh', '--unhold'] + snap_held }}"
+      vars:
+        snap_held: >-
+          {{ snap_list.stdout_lines[1:]
+          | select('search', '\s([^\s,]+,)*held(,[^\s,]+)*$')
+          | map('split') | map('first') | list }}
+      when: snap_held | length > 0
+      changed_when: true
