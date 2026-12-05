@@ -9,9 +9,34 @@
         name: accountsservice
         state: present
 
+    - name: Create the accounts with an unmanaged key
+      ansible.builtin.user:
+        name: "{{ item }}"
+      loop: [molecule, plain, revoked, broken]
+
+    - name: Create the SSH directories
+      ansible.builtin.file:
+        path: "/home/{{ item }}/.ssh"
+        state: directory
+        owner: "{{ item }}"
+        mode: "0700"
+      loop: [molecule, plain, revoked, broken]
+
+    - name: Seed the unmanaged key once
+      ansible.builtin.copy:
+        content: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBMc8YdDmLMrliHH4j3ov+bxNnzGDFTBjYW7p10bF0dl eve@example.com\n"
+        dest: "/home/{{ item }}/.ssh/authorized_keys"
+        owner: "{{ item }}"
+        mode: "0600"
+        force: false
+      loop: [molecule, plain, revoked, broken]
+
   roles:
     - role: users
       users_ssh_key: true
+      users_authorized_keys:
+        molecule:
+          - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKEXkkBhRa5fk13MFXuHEKsJ9DTa1fcqpxs7BklJKUeG alice@example.com
       users_accounts:
         - name: molecule
           full_name: Molecule Tester

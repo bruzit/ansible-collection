@@ -10,9 +10,17 @@ argument_specs:
         description:
           - Accounts to ensure. Keys used by this role are C(name) (required), C(full_name) (GECOS),
             C(email) (AccountsService, when installed), C(shell) (default C(/bin/bash)), C(github) (GitHub user whose
-            public SSH keys are added to C(authorized_keys), other keys kept) and C(admin) (C(true) adds the account to
-            C(sudo)).
+            public SSH keys, with the account's O(users_authorized_keys), are the only keys left in
+            C(authorized_keys)) and C(admin) (C(true) adds the account to C(sudo)).
           - Other keys are ignored, so the same list can be passed to other roles, such as C(git).
+      users_authorized_keys:
+        type: dict
+        default: {}
+        description:
+          - Extra public SSH keys per account name, managed with the account's GitHub keys, e.g. a CI key.
+          - Accounts with C(github) or an entry here keep only these keys; others are removed. Accounts with neither keep
+            their C(authorized_keys) untouched.
+          - An empty GitHub key list empties the file except these keys. A failed GitHub fetch fails the role, file unchanged.
       users_ssh_key:
         type: bool
         default: false

@@ -27,7 +27,13 @@
     - name: Stat the authorized keys of the account with GitHub keys
       ansible.builtin.stat:
         path: /home/molecule/.ssh/authorized_keys
-      register: users_authorized_keys
+      register: users_molecule_keys
+
+    - name: Read the authorized keys of the managed and the unmanaged account
+      ansible.builtin.slurp:
+        src: "/home/{{ item }}/.ssh/authorized_keys"
+      loop: [molecule, plain]
+      register: users_keys
 
     - name: Stat the generated SSH keys
       ansible.builtin.stat:
@@ -51,9 +57,68 @@
           - "'plain' in ansible_facts.getent_passwd"
           - "'Email=molecule@example.com' in (users_accountsservice.content | b64decode)"
           - not users_plain_accountsservice.stat.exists
-          - users_authorized_keys.stat.size | default(0) > 0
+          - users_molecule_keys.stat.size | default(0) > 0
           - "'molecule' in ansible_facts.getent_group['sudo'][2].split(',')"
           - "'plain' not in ansible_facts.getent_group['sudo'][2].split(',')"
+
+    - name: Assert the managed keys replace the unmanaged ones
+      ansible.builtin.assert:
+        that:
+          - "'alice@example.com' in (users_keys.results[0].content | b64decode)"
+          - "'eve@example.com' not in (users_keys.results[0].content | b64decode)"
+          - (users_keys.results[0].content | b64decode).splitlines() | select('search', 'ssh-') | list | length > 1
+          - "'eve@example.com' in (users_keys.results[1].content | b64decode)"
+
+    - name: Empty the keys of an account whose GitHub keys are all deleted
+      ansible.builtin.include_role:
+        name: users
+      vars:
+        users_accounts:
+          - name: revoked
+            github: bruzit-test
+        users_authorized_keys: {}
+
+    - name: Stat the emptied authorized keys
+      ansible.builtin.stat:
+        path: /home/revoked/.ssh/authorized_keys
+      register: users_revoked_keys
+
+    - name: Assert the keys were emptied
+      ansible.builtin.assert:
+        that:
+          - users_revoked_keys.stat.exists
+          - users_revoked_keys.stat.size == 0
+
+    - name: Leave the keys on a failed fetch
+      block:
+        - name: Fetch the keys of an invalid GitHub user
+          ansible.builtin.include_role:
+            name: users
+          vars:
+            users_accounts:
+              - name: broken
+                github: invalid-
+            users_authorized_keys:
+              broken:
+                - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKEXkkBhRa5fk13MFXuHEKsJ9DTa1fcqpxs7BklJKUeG alice@example.com
+
+        - name: Fail as the fetch error was ignored
+          ansible.builtin.fail:
+            msg: the failed GitHub fetch did not fail the role
+
+      rescue:
+        - name: Read the authorized keys after the failed fetch
+          ansible.builtin.slurp:
+            src: /home/broken/.ssh/authorized_keys
+          register: users_broken_keys
+
+        - name: Assert the fetch failed and the file is unchanged
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_task.name == 'Read the GitHub SSH keys'
+              - ansible_failed_result.results[0].status == 404
+              - "'eve@example.com' in (users_broken_keys.content | b64decode)"
+              - "'alice@example.com' not in (users_broken_keys.content | b64decode)"
 
     - name: Assert the generated SSH keys
       ansible.builtin.assert:
