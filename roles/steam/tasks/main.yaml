@@ -1,0 +1,6 @@
+---
+- name: Install Steam
+  become: true
+  community.general.flatpak:
+    name: com.valvesoftware.Steam
+    state: present
