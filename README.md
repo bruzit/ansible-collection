@@ -224,6 +224,15 @@ CI tests only changed roles and their dependants; changes to shared Molecule or 
 
 Open a pull request to `main`. Write commits per the [Conventional Commits 1.0.0 specification](https://www.conventionalcommits.org/en/v1.0.0/); semantic-release sets the version and changelog from them.
 
+Role design rules:
+
+- One concern per role.
+- Idempotent: a second run changes nothing.
+- `meta/argument_specs.yaml` for every role with input.
+- Variables prefixed with the role name.
+- Role dependencies in `meta/main.yaml`.
+- One row per role in [Roles](#roles).
+
 ## License and Copyright
 
 MIT License: [`LICENSE`](LICENSE)  
