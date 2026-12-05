@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.86.0](https://github.com/bruzit/ansible-collection/compare/v0.85.1...v0.86.0) (2026-12-05)
+
+### Features
+
+* **snap:** remove snap refresh holds ([c6900a8](https://github.com/bruzit/ansible-collection/commit/c6900a8ccbb2cd28fce9534537dff0d8d8c8137c))
+
 ## [0.85.1](https://github.com/bruzit/ansible-collection/compare/v0.85.0...v0.85.1) (2026-12-05)
 
 ### Bug Fixes
