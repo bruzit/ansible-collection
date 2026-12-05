@@ -97,6 +97,15 @@
     state: absent
     purge: true
 
+# Windows keeps the WSL clock; WSL has no TPM
+- name: Mask chrony and tpm-udev
+  become: true
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    masked: true
+  loop: [chrony.service, tpm-udev.path]
+  when: wsl_systemd_running.stat.exists
+
 - name: Install xdg-utils
   become: true
   ansible.builtin.apt:
