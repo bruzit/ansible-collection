@@ -1,4 +1,11 @@
 ---
+- name: Install the nftables rules of openttd
+  ansible.builtin.include_role:
+    name: bruzit.ansible.nftables
+    tasks_from: rules
+  vars:
+    nftables_rules_name: openttd
+
 - name: Install OpenTTD and its free base sets
   become: true
   ansible.builtin.apt:

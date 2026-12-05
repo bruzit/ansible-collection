@@ -1,0 +1,12 @@
+table inet bruzit {
+	chain allow_in {
+		udp dport 5353 accept
+		tcp dport 1714-1764 accept
+		udp dport 1714-1764 accept
+	}
+
+	chain allow_out {
+		udp dport { 1714-1764, 5353 } accept
+		tcp dport { 631, 1714-1764 } accept
+	}
+}

@@ -8,6 +8,12 @@ platforms:
     image: docker.io/library/ubuntu:26.04
     pre_build_image: true
 
+provisioner:
+  inventory:
+    group_vars:
+      all:
+        nftables_enabled: false
+
 scenario:
   # First check runs on a fresh host, covering the repository and install skipped in check mode.
   test_sequence:

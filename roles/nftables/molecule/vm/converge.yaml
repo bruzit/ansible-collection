@@ -8,3 +8,7 @@
     - role: bruzit.ansible.apt
     - role: bruzit.ansible.git
     - role: molecule_docker
+    - role: molecule_google_chrome
+    - role: molecule_openttd
+    - role: molecule_widelands
+    - role: molecule_kde
