@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.85.0](https://github.com/bruzit/ansible-collection/compare/v0.84.0...v0.85.0) (2026-12-05)
+
+### Features
+
+* add nftables rules of google_chrome, openttd, widelands and kde ([9f261a2](https://github.com/bruzit/ansible-collection/commit/9f261a2d0504862b2fbedab2c7c88026360b2d43))
+
 ## [0.84.0](https://github.com/bruzit/ansible-collection/compare/v0.83.0...v0.84.0) (2026-12-05)
 
 ### Features
