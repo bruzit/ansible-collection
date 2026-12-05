@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.84.0](https://github.com/bruzit/ansible-collection/compare/v0.83.0...v0.84.0) (2026-12-05)
+
+### Features
+
+* **kde:** add role locking screen lock and removable media automount ([c43c61e](https://github.com/bruzit/ansible-collection/commit/c43c61e783ba6cd83dd72e49f82156ee672a58bc))
+
 ## [0.83.0](https://github.com/bruzit/ansible-collection/compare/v0.82.1...v0.83.0) (2026-12-04)
 
 ### Features
