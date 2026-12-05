@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.85.1](https://github.com/bruzit/ansible-collection/compare/v0.85.0...v0.85.1) (2026-12-05)
+
+### Bug Fixes
+
+* **wsl:** mask chrony and tpm-udev ([a519472](https://github.com/bruzit/ansible-collection/commit/a5194720da2b416fae301456ebf07428e09cbc08))
+
 ## [0.85.0](https://github.com/bruzit/ansible-collection/compare/v0.84.0...v0.85.0) (2026-12-05)
 
 ### Features
