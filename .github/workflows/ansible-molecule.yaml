@@ -34,7 +34,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
           VM_ROLES: >-
             [{"role": "grub", "scenario": "vm"}, {"role": "nftables", "scenario": "vm"},
-            {"role": "system", "scenario": "reboot"}, {"role": "tmp", "scenario": "vm"}]
+            {"role": "snap", "scenario": "vm"}, {"role": "system", "scenario": "reboot"}, {"role": "tmp", "scenario": "vm"}]
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             range="origin/$BASE_REF...HEAD"
