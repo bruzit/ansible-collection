@@ -1,3 +1,4 @@
 ---
 users_accounts: []
 users_ssh_key: false
+users_authorized_keys: {}
