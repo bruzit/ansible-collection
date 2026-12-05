@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.87.0](https://github.com/bruzit/ansible-collection/compare/v0.86.0...v0.87.0) (2026-12-05)
+
+### ⚠ BREAKING CHANGES
+
+* **users:** remove unmanaged authorized keys
+
+### Features
+
+* **users:** remove unmanaged authorized keys ([dcff3e8](https://github.com/bruzit/ansible-collection/commit/dcff3e88704e1e55124906832bd554ebb2844a84))
+
 ## [0.86.0](https://github.com/bruzit/ansible-collection/compare/v0.85.1...v0.86.0) (2026-12-05)
 
 ### Features
