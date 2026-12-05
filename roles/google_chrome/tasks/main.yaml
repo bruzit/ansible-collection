@@ -1,4 +1,11 @@
 ---
+- name: Install the nftables rules of google_chrome
+  ansible.builtin.include_role:
+    name: bruzit.ansible.nftables
+    tasks_from: rules
+  vars:
+    nftables_rules_name: google_chrome
+
 # Read by the postinst and /etc/cron.daily/google-chrome; otherwise both add google-chrome.sources.
 - name: Keep the google-chrome-stable package from managing its apt repository
   become: true

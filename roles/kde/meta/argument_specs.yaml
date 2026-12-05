@@ -8,3 +8,4 @@ argument_specs:
       - Screen locks after 15 minutes idle and on resume, with a password; 5 s grace.
       - Removable media is never mounted on plug-in or login (CIS 10.3), per-device forcing included; mounting by
         hand, e.g. from Dolphin, still works.
+      - Opens in UDP 5353 and TCP/UDP 1714-1764 (mDNS, KDE Connect), out UDP 5353, TCP/UDP 1714-1764 and TCP 631 (IPP) in the nftables firewall.

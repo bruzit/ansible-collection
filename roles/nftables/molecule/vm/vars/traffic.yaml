@@ -55,3 +55,24 @@ nftables_traffic_probes:
   - {direction: fwd, proto: tcp, port: 80, family: ipv4, expect: pass, from: docker, to: peer, rules: docker}
   - {direction: fwd, proto: tcp, port: 80, family: ipv4, expect: pass, to: docker0, rules: docker}
   - {direction: fwd, proto: tcp, port: 80, family: ipv4, expect: pass, from: docker0, to: peer, rules: docker}
+  - {direction: out, proto: udp, port: 443, family: ipv4, expect: pass, rules: google_chrome}
+  - {direction: out, proto: udp, port: 443, family: ipv6, expect: pass, rules: google_chrome}
+  - {direction: out, proto: tcp, port: 3974, family: ipv4, expect: pass, rules: openttd}
+  - {direction: out, proto: tcp, port: 3976, family: ipv4, expect: pass, rules: openttd}
+  - {direction: out, proto: tcp, port: 3978, family: ipv4, expect: pass, rules: openttd}
+  - {direction: out, proto: tcp, port: 3979, family: ipv4, expect: pass, rules: openttd}
+  - {direction: out, proto: udp, port: 3979, family: ipv4, expect: pass, rules: openttd}
+  - {direction: out, proto: tcp, port: 3977, family: ipv4, expect: drop}
+  - {direction: out, proto: tcp, port: 7388, family: ipv4, expect: pass, rules: widelands}
+  - {direction: out, proto: tcp, port: 7395, family: ipv4, expect: pass, rules: widelands}
+  - {direction: out, proto: tcp, port: 7397, family: ipv4, expect: pass, rules: widelands}
+  - {direction: out, proto: tcp, port: 7396, family: ipv4, expect: drop}
+  - {direction: in, proto: udp, port: 5353, family: ipv4, expect: pass, rules: kde}
+  - {direction: in, proto: udp, port: 5353, family: ipv6, expect: pass, rules: kde}
+  - {direction: in, proto: tcp, port: 1714, family: ipv4, expect: pass, rules: kde}
+  - {direction: in, proto: tcp, port: 1764, family: ipv4, expect: pass, rules: kde}
+  - {direction: in, proto: tcp, port: 1765, family: ipv4, expect: drop}
+  - {direction: in, proto: udp, port: 1714, family: ipv4, expect: pass, rules: kde}
+  - {direction: out, proto: tcp, port: 631, family: ipv4, expect: pass, rules: kde}
+  - {direction: out, proto: udp, port: 5353, family: ipv4, expect: pass, rules: kde}
+  - {direction: out, proto: tcp, port: 1764, family: ipv6, expect: pass, rules: kde}

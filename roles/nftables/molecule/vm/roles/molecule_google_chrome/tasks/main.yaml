@@ -1,0 +1,7 @@
+---
+- name: Install the nftables rules of bruzit.ansible.google_chrome without Google Chrome
+  ansible.builtin.include_role:
+    name: bruzit.ansible.nftables
+    tasks_from: rules
+  vars:
+    nftables_rules_name: google_chrome

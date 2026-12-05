@@ -5,3 +5,4 @@ argument_specs:
     description:
       - JGR's Patchpack, amd64 only, is the latest generic Linux build in C(/opt/openttd-jgrpp), run as C(openttd-jgrpp).
       - Both share the free base sets and C(~/.config/openttd), C(~/.local/share/openttd); vanilla cannot load JGRPP saves.
+      - Opens out TCP 3974-3976, 3978, 3979 and UDP 3979 (TURN, STUN, game coordinator, content, game) in the nftables firewall.

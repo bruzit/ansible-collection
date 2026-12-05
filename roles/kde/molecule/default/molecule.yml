@@ -9,5 +9,9 @@ platforms:
     pre_build_image: true
 
 provisioner:
+  inventory:
+    group_vars:
+      all:
+        nftables_enabled: false
   playbooks:
     prepare: prepare.yaml
