@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.88.0](https://github.com/bruzit/ansible-collection/compare/v0.87.0...v0.88.0) (2026-12-05)
+
+### Features
+
+* **steam:** add role installing steam from flathub ([257d3f6](https://github.com/bruzit/ansible-collection/commit/257d3f613f698441493dba99e06200d9b3cdda3b))
+
 ## [0.87.0](https://github.com/bruzit/ansible-collection/compare/v0.86.0...v0.87.0) (2026-12-05)
 
 ### ⚠ BREAKING CHANGES
