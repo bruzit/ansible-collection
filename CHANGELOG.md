@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.89.0](https://github.com/bruzit/ansible-collection/compare/v0.88.0...v0.89.0) (2026-12-06)
+
+### Features
+
+* **claude:** install declared marketplaces and enabled plugins ([9b5bd26](https://github.com/bruzit/ansible-collection/commit/9b5bd2650db5b7b2d366f27e2a4f6190cfee61e7))
+
 ## [0.88.0](https://github.com/bruzit/ansible-collection/compare/v0.87.0...v0.88.0) (2026-12-05)
 
 ### Features
