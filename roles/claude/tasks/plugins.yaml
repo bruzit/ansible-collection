@@ -1,0 +1,28 @@
+---
+- name: Read installed Claude Code marketplaces and plugins
+  ansible.builtin.slurp:
+    src: "{{ ansible_facts['env']['HOME'] }}/.claude/plugins/{{ item }}.json"
+  loop:
+    - known_marketplaces
+    - installed_plugins
+  register: claude_plugins_state
+  failed_when: claude_plugins_state is failed and 'not found' not in claude_plugins_state.msg
+
+- name: Add Claude Code marketplaces
+  ansible.builtin.command: >-
+    {{ ansible_facts['env']['HOME'] }}/.local/bin/claude plugin marketplace add
+    {{ item.value.source.repo if item.value.source.source == 'github' else item.value.source.path
+       if item.value.source.source == 'directory' else item.value.source.url }}{{ '#' ~ item.value.source.ref if item.value.source.ref is defined else '' }}
+  loop: "{{ claude_settings.extraKnownMarketplaces | default({}) | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: item.key not in (claude_plugins_state.results[0].content | default('e30=') | b64decode | from_json)
+  changed_when: true
+
+- name: Install Claude Code plugins
+  ansible.builtin.command: "{{ ansible_facts['env']['HOME'] }}/.local/bin/claude plugin install {{ item.key }}"
+  loop: "{{ claude_settings.enabledPlugins | default({}) | dict2items | selectattr('value') }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: item.key not in (claude_plugins_state.results[1].content | default('e30=') | b64decode | from_json).plugins | default({})
+  changed_when: true

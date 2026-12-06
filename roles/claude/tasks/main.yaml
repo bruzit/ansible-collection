@@ -77,6 +77,9 @@
          if claude_statusline_src is not none else {}, recursive=true) }}
   when: claude_settings | length > 0 or claude_statusline_src is not none
 
+- name: Install Claude Code marketplaces and plugins
+  ansible.builtin.include_tasks: plugins.yaml
+
 - name: Merge Claude Code project local settings
   ansible.builtin.include_tasks: settings.yaml
   vars:

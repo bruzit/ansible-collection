@@ -1,13 +1,15 @@
 ---
 argument_specs:
   main:
-    short_description: Install Claude Code, latest, checksum verified, optionally its /voice recorder, and deep-merge its user and project local settings.
+    short_description: Install Claude Code, latest, checksum verified, optionally /voice recorder, deep-merge user and project local settings, install plugins.
     options:
       claude_settings:
         type: dict
         default: {}
         description:
           - Deep-merged into C(~/.claude/settings.json); lists are replaced, other keys kept.
+          - C(extraKnownMarketplaces) (C(github), C(directory), C(url)) and C(enabledPlugins) not yet installed are installed.
+          - Installed marketplaces and plugins are never updated or removed.
       claude_default_agents_view:
         type: bool
         default: null

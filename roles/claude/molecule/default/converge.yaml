@@ -36,6 +36,35 @@
         state: directory
         mode: "0755"
 
+    - name: Create demo marketplace and plugin directories
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/Projects/demo/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - .claude-plugin
+        - demo/.claude-plugin
+
+    - name: Create demo marketplace and plugin manifests
+      ansible.builtin.copy:
+        content: "{{ item.content | to_json }}"
+        dest: "{{ ansible_facts['env']['HOME'] }}/Projects/demo/{{ item.path }}"
+        mode: "0644"
+      loop:
+        - path: .claude-plugin/marketplace.json
+          content:
+            name: demo-marketplace
+            owner:
+              name: Alice
+            plugins:
+              - name: demo
+                source: ./demo
+        - path: demo/.claude-plugin/plugin.json
+          content:
+            name: demo
+      loop_control:
+        label: "{{ item.path }}"
+
   roles:
     - role: claude
       claude_default_agents_view: true
