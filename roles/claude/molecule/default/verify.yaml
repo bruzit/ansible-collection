@@ -39,6 +39,11 @@
         path: "{{ ansible_facts['env']['HOME'] }}/Projects/demo/.claude/settings.local.json"
       register: claude_project_local_settings_stat
 
+    - name: List Claude Code plugins
+      ansible.builtin.command: "{{ ansible_facts['env']['HOME'] }}/.local/bin/claude plugin list --json"
+      register: claude_plugins
+      changed_when: false
+
     - name: Assert Claude Code output and settings
       vars:
         user_settings: "{{ claude_user_settings.content | b64decode | from_json }}"
@@ -53,6 +58,7 @@
           - user_settings.extraKnownMarketplaces['demo-marketplace'].source.source == 'directory'
           - "local_settings == {'enabledPlugins': {'local@demo-marketplace': true}}"
           - claude_project_local_settings_stat.stat.mode == '0600'
+          - claude_plugins.stdout | from_json | selectattr('id', '==', 'demo@demo-marketplace') | selectattr('enabled') | length == 1
           - claude_statusline_stat.stat.mode == '0755'
           - "user_settings.statusLine == {'refreshInterval': 60, 'type': 'command', 'command': '~/.claude/statusline'}"
           - "'defaultToAgentsView' not in user_settings"
