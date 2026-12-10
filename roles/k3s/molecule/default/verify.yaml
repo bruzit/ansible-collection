@@ -1,0 +1,62 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read the k3s version
+      ansible.builtin.command: k3s --version
+      register: k3s_version_out
+      changed_when: false
+
+    - name: Stat the files of k3s
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: k3s_files
+      loop:
+        - /etc/rancher/k3s/token
+        - /etc/rancher/k3s/config.yaml
+        - /etc/rancher/k3s/admission.yaml
+        - /usr/local/bin/k3s-uninstall.sh
+        - /usr/local/bin/kubectl
+        - /usr/local/bin/crictl
+
+    - name: Read the config
+      ansible.builtin.slurp:
+        src: /etc/rancher/k3s/config.yaml
+      register: k3s_config_file
+
+    - name: Read the admission configuration
+      ansible.builtin.slurp:
+        src: /etc/rancher/k3s/admission.yaml
+      register: k3s_admission_file
+
+    - name: Assert the installation
+      ansible.builtin.assert:
+        that:
+          - k3s_version_out.stdout is search('k3s version v1.37.3\+k3s1 ')
+          - k3s_files.results | map(attribute='stat.exists') is all
+          - k3s_files.results[:3] | map(attribute='stat.pw_name') | unique | list == ['root']
+          - k3s_files.results[:3] | map(attribute='stat.mode') | unique | list == ['0600']
+
+    - name: Assert the config the role enforces
+      vars:
+        k3s_config_parsed: "{{ k3s_config_file.content | b64decode | from_yaml }}"
+      ansible.builtin.assert:
+        that:
+          - k3s_config_parsed['cluster-init'] is true
+          - k3s_config_parsed['secrets-encryption'] is true
+          - k3s_config_parsed['token-file'] == '/etc/rancher/k3s/token'
+          - k3s_config_parsed['write-kubeconfig-mode'] == '0600'
+          - k3s_config_parsed['kube-apiserver-arg'] == ['v=2', 'admission-control-config-file=/etc/rancher/k3s/admission.yaml']
+          - k3s_config_parsed['cluster-cidr'] == '172.16.0.0/17'
+          - k3s_config_parsed['disable'] == ['traefik', 'servicelb']
+
+    - name: Assert the pod security defaults
+      vars:
+        k3s_admission_parsed: "{{ k3s_admission_file.content | b64decode | from_yaml }}"
+      ansible.builtin.assert:
+        that:
+          - k3s_admission_parsed.plugins[0].configuration.defaults.enforce == 'restricted'
+          - k3s_admission_parsed.plugins[0].configuration.exemptions.namespaces == ['kube-system']

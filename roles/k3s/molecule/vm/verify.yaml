@@ -1,0 +1,71 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read the node
+      ansible.builtin.command:
+        argv:
+          - k3s
+          - kubectl
+          - get
+          - nodes
+          - --output
+          - jsonpath={.items[*].status.conditions[?(@.type=="Ready")].status}
+      register: k3s_node
+      changed_when: false
+
+    - name: Read the service CIDR
+      ansible.builtin.command: k3s kubectl get service kubernetes --output jsonpath={.spec.clusterIP}
+      register: k3s_service_ip
+      changed_when: false
+
+    - name: Read the secrets encryption status
+      ansible.builtin.command: k3s secrets-encrypt status
+      register: k3s_encryption
+      changed_when: false
+
+    - name: Read the k3s service
+      ansible.builtin.systemd_service:
+        name: k3s
+      register: k3s_service
+
+    - name: Read the live nftables table
+      ansible.builtin.command: nft list table inet bruzit
+      register: k3s_table
+      changed_when: false
+
+    - name: Try a privileged pod in the default namespace
+      ansible.builtin.command: k3s kubectl run privileged --image=busybox:1.37 --privileged --namespace default --command -- sleep 5
+      register: k3s_privileged_default
+      changed_when: false
+      failed_when: false
+
+    - name: Try a privileged pod in kube-system
+      ansible.builtin.command: k3s kubectl run privileged --image=busybox:1.37 --privileged --namespace kube-system --command -- sleep 5
+      register: k3s_privileged_exempt
+      changed_when: k3s_privileged_exempt.rc == 0
+      failed_when: false
+
+    - name: Delete the privileged pod of kube-system
+      ansible.builtin.command: k3s kubectl delete pod privileged --namespace kube-system --now
+      changed_when: true
+      when: k3s_privileged_exempt.rc == 0
+
+    - name: Assert the cluster
+      ansible.builtin.assert:
+        that:
+          - k3s_node.stdout == 'True'
+          - k3s_service_ip.stdout == '172.16.128.1'
+          - "'Encryption Status: Enabled' in k3s_encryption.stdout"
+          - k3s_service.status.UnitFileState == 'enabled'
+          - k3s_service.status.ActiveState == 'active'
+          - k3s_table.stdout is search('tcp dport \{ 6443, 8123 \} accept')
+          - k3s_table.stdout is search('udp dport 1900 accept')
+          - k3s_table.stdout is search('ip daddr 192.168.1.0/24 accept')
+          - k3s_table.stdout is search('iifname "cni0" accept')
+          - k3s_privileged_default.rc != 0
+          - k3s_privileged_default.stderr is search('violates PodSecurity "restricted:latest"')
+          - k3s_privileged_exempt.rc == 0

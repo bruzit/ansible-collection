@@ -1,0 +1,28 @@
+table inet bruzit {
+	chain allow_in {
+{% if k3s_firewall_tcp_in | length > 0 %}
+		tcp dport { {{ k3s_firewall_tcp_in | join(', ') }} } accept
+{% endif %}
+{% if k3s_firewall_udp_in | length > 0 %}
+		udp dport { {{ k3s_firewall_udp_in | join(', ') }} } accept
+{% endif %}
+		iifname { "cni0", "flannel.1" } accept
+	}
+
+	chain allow_out {
+		oifname { "cni0", "flannel.1" } accept
+{% set k3s_out_v4 = k3s_firewall_out | reject('search', ':') | list %}
+{% set k3s_out_v6 = k3s_firewall_out | select('search', ':') | list %}
+{% if k3s_out_v4 | length > 0 %}
+		ip daddr { {{ k3s_out_v4 | join(', ') }} } accept
+{% endif %}
+{% if k3s_out_v6 | length > 0 %}
+		ip6 daddr { {{ k3s_out_v6 | join(', ') }} } accept
+{% endif %}
+	}
+
+	chain allow_fwd {
+		iifname "cni0" accept
+		oifname "cni0" accept
+	}
+}

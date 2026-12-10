@@ -1,0 +1,10 @@
+{% set k3s_apiserver_arg = k3s_config['kube-apiserver-arg'] | default([]) %}
+{% set k3s_enforced = {
+  'cluster-init': true,
+  'secrets-encryption': true,
+  'token-file': '/etc/rancher/k3s/token',
+  'write-kubeconfig-mode': '0600',
+  'kube-apiserver-arg': ([k3s_apiserver_arg] if k3s_apiserver_arg is string else k3s_apiserver_arg)
+    + ['admission-control-config-file=/etc/rancher/k3s/admission.yaml'],
+} %}
+{{ k3s_config | combine(k3s_enforced) | to_nice_yaml(indent=2) }}
