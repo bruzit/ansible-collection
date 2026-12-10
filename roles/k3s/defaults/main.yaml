@@ -1,0 +1,8 @@
+---
+k3s_config: {}
+k3s_pod_security_exempt_namespaces:
+  - kube-system
+k3s_firewall_tcp_in:
+  - 6443
+k3s_firewall_udp_in: []
+k3s_firewall_out: []

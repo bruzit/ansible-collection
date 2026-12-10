@@ -1,0 +1,7 @@
+---
+- name: Restart k3s
+  become: true
+  ansible.builtin.systemd_service:
+    name: k3s
+    state: restarted
+  when: k3s_systemd.stat.exists and k3s_unit.stat.exists

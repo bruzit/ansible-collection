@@ -1,0 +1,17 @@
+---
+# No systemd runs in the container: the role installs and configures, the start and the cluster checks are the vm scenario
+provisioner:
+  playbooks:
+    prepare: prepare.yaml
+  inventory:
+    group_vars:
+      all:
+        nftables_enabled: false
+        k3s_version: v1.37.3+k3s1
+        k3s_token: molecule-test-token
+        k3s_config:
+          cluster-cidr: 172.16.0.0/17
+          service-cidr: 172.16.128.0/18
+          cluster-dns: 172.16.128.10
+          disable: [traefik, servicelb]
+          kube-apiserver-arg: [v=2]

@@ -1,0 +1,4 @@
+---
+dependencies:
+  - role: bruzit.ansible.ca_certificates
+  - role: bruzit.ansible.nftables

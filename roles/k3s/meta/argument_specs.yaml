@@ -1,0 +1,64 @@
+---
+argument_specs:
+  main:
+    short_description: Single k3s server node with embedded etcd, secrets encryption and the restricted Pod Security default.
+    description:
+      - Installs k3s with the upstream C(install.sh) of the same release tag, run only when C(k3s --version) differs
+        from O(k3s_version), so an upgrade is a change of that variable. The script verifies the binary checksum
+        and provides C(/usr/local/bin/k3s-uninstall.sh) and the C(kubectl), C(crictl) symlinks.
+      - Writes C(/etc/rancher/k3s/config.yaml) (C(0600)) from O(k3s_config) plus keys the role enforces, which the
+        variable cannot drop - C(cluster-init), C(secrets-encryption), C(token-file),
+        C(write-kubeconfig-mode) C("0600") and, appended to any C(kube-apiserver-arg) of the variable,
+        C(admission-control-config-file=/etc/rancher/k3s/admission.yaml).
+      - C(/etc/rancher/k3s/admission.yaml) sets the PodSecurity default C(restricted), C(latest) for enforce, audit and
+        warn, exempting only the namespaces of O(k3s_pod_security_exempt_namespaces).
+      - >-
+        A change of C(config.yaml), C(admission.yaml) or a new release restarts C(k3s.service); the API is down for
+        a short while. Starts and enables the service only where systemd is running, then waits for the node to be
+        C(Ready) and asserts C(k3s secrets-encrypt status) reports C(Encryption Status: Enabled).
+      - Opens the CNI interfaces and the ports of O(k3s_firewall_tcp_in), O(k3s_firewall_udp_in) and
+        O(k3s_firewall_out) in the nftables firewall, see C(bruzit.ansible.nftables). Pod egress through the
+        forward chain is accepted for C(cni0).
+      - Check mode on a host without k3s reports the install and writes nothing it cannot write yet.
+    options:
+      k3s_version:
+        type: str
+        required: true
+        description: Exact k3s release tag, e.g. C(v1.37.3+k3s1). Also selects the C(install.sh) revision.
+      k3s_token:
+        type: str
+        required: true
+        no_log: true
+        description:
+          - Server token, written to C(/etc/rancher/k3s/token) (C(0600)) and read through C(token-file).
+          - Set it before the first start and never change it afterwards. The token encrypts the bootstrap data in the
+            datastore, so a changed token leaves the next restart of C(k3s.service) unable to start. The role does not
+            restart the service for a token change; rebuild the node instead.
+      k3s_config:
+        type: dict
+        default: {}
+        description:
+          - Extra keys of C(/etc/rancher/k3s/config.yaml), e.g. C(cluster-cidr), C(service-cidr), C(cluster-dns),
+            C(node-ip), C(flannel-iface), C(tls-san), C(disable), C(kubelet-arg).
+          - Do not set C(token); the role uses C(token-file).
+          - The keys the role enforces replace the same keys here.
+      k3s_pod_security_exempt_namespaces:
+        type: list
+        elements: str
+        default: [kube-system]
+        description: Namespaces exempt from the Pod Security admission defaults.
+      k3s_firewall_tcp_in:
+        type: list
+        elements: int
+        default: [6443]
+        description: TCP ports accepted from outside, for the API and host-network pods. Empty adds no rule.
+      k3s_firewall_udp_in:
+        type: list
+        elements: int
+        default: []
+        description: UDP ports accepted from outside. Empty adds no rule.
+      k3s_firewall_out:
+        type: list
+        elements: str
+        default: []
+        description: Destination CIDRs, IPv4 or IPv6, that host-network pods and the node may reach on any port. Empty adds no rule.

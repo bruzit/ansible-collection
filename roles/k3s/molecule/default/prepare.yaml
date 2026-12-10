@@ -1,0 +1,13 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: ../../../../.config/molecule/prepare.yaml
+
+- name: Install systemd for the k3s install script
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Install systemd, which the install script needs to find a process supervisor
+      ansible.builtin.apt:
+        name: systemd
+        state: present

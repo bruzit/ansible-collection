@@ -1,0 +1,148 @@
+---
+- name: Install the nftables rules of k3s
+  ansible.builtin.include_role:
+    name: bruzit.ansible.nftables
+    tasks_from: rules
+  vars:
+    nftables_rules_name: k3s
+
+- name: Install curl for the k3s install script
+  become: true
+  ansible.builtin.apt:
+    name: curl
+    state: present
+
+# service_mgr reports systemd once /sbin/init links to it, even when systemd is not PID 1 (WSL, containers)
+- name: Detect running systemd
+  ansible.builtin.stat:
+    path: /run/systemd/system
+  register: k3s_systemd
+
+- name: Stat the k3s configuration directory
+  ansible.builtin.stat:
+    path: /etc/rancher/k3s
+  register: k3s_config_dir
+
+- name: Create the k3s configuration directory
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - /etc/rancher
+    - /etc/rancher/k3s
+
+# Check mode cannot create the directory, and copy fails into a missing one
+- name: Configure k3s
+  when: k3s_config_dir.stat.exists or not ansible_check_mode
+  become: true
+  block:
+    - name: Install the token
+      ansible.builtin.copy:
+        content: "{{ k3s_token }}"
+        dest: /etc/rancher/k3s/token
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: Configure config.yaml
+      ansible.builtin.template:
+        src: config.yaml.j2
+        dest: /etc/rancher/k3s/config.yaml
+        owner: root
+        group: root
+        mode: "0600"
+      notify: Restart k3s
+
+    - name: Configure admission.yaml
+      ansible.builtin.template:
+        src: admission.yaml.j2
+        dest: /etc/rancher/k3s/admission.yaml
+        owner: root
+        group: root
+        mode: "0600"
+      notify: Restart k3s
+
+- name: Read the installed k3s version
+  ansible.builtin.command: k3s --version
+  register: k3s_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install k3s
+  when: "k3s_installed.stdout | default('') is not search('k3s version ' ~ (k3s_version | regex_escape) ~ ' ')"
+  become: true
+  block:
+    - name: Download the k3s install script
+      ansible.builtin.get_url:
+        url: "https://raw.githubusercontent.com/k3s-io/k3s/{{ k3s_version | urlencode }}/install.sh"
+        dest: /usr/local/share/k3s-install.sh
+        owner: root
+        group: root
+        mode: "0700"
+        force: true
+
+    # The script enables the unit with systemctl, which fails where systemd is not PID 1; the role enables it below
+    - name: Run the k3s install script
+      ansible.builtin.command: /usr/local/share/k3s-install.sh
+      environment:
+        INSTALL_K3S_VERSION: "{{ k3s_version }}"
+        INSTALL_K3S_SKIP_ENABLE: "true"
+        INSTALL_K3S_SKIP_START: "true"
+        INSTALL_K3S_EXEC: server
+      changed_when: true
+      notify: Restart k3s
+
+- name: Stat the k3s unit
+  ansible.builtin.stat:
+    path: /etc/systemd/system/k3s.service
+  register: k3s_unit
+
+# Runs the restart of a first install or an upgrade now, so the start below finds k3s running
+- name: Apply the pending k3s restarts
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start k3s
+  become: true
+  ansible.builtin.systemd_service:
+    name: k3s
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: k3s_systemd.stat.exists and k3s_unit.stat.exists
+
+- name: Verify the k3s node
+  when: k3s_systemd.stat.exists and not ansible_check_mode
+  become: true
+  block:
+    - name: Wait for the node to be Ready
+      ansible.builtin.command:
+        argv:
+          - k3s
+          - kubectl
+          - get
+          - nodes
+          - --output
+          - jsonpath={.items[*].status.conditions[?(@.type=="Ready")].status}
+      register: k3s_ready
+      until: k3s_ready.rc == 0 and k3s_ready.stdout == 'True'
+      retries: 60
+      delay: 5
+      changed_when: false
+
+    - name: Read the secrets encryption status
+      ansible.builtin.command: k3s secrets-encrypt status
+      register: k3s_encryption
+      until: k3s_encryption.rc == 0
+      retries: 12
+      delay: 5
+      changed_when: false
+
+    - name: Assert secrets encryption is enabled
+      ansible.builtin.assert:
+        that: "'Encryption Status: Enabled' in k3s_encryption.stdout"
