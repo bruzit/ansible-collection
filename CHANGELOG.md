@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.91.0](https://github.com/bruzit/ansible-collection/compare/v0.90.0...v0.91.0) (2026-12-11)
+
+### Features
+
+* **argocd:** add role bootstrapping argo cd with helm ([1beecd0](https://github.com/bruzit/ansible-collection/commit/1beecd0a1685c2a5d9e33c029756d38b3ef36fb4))
+
 ## [0.90.0](https://github.com/bruzit/ansible-collection/compare/v0.89.0...v0.90.0) (2026-12-11)
 
 ### Features
