@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.90.0](https://github.com/bruzit/ansible-collection/compare/v0.89.0...v0.90.0) (2026-12-11)
+
+### Features
+
+* **k3s:** add role installing a k3s server ([89f215a](https://github.com/bruzit/ansible-collection/commit/89f215abdd246302daf71d2627bd3bcd3fce159c))
+
 ## [0.89.0](https://github.com/bruzit/ansible-collection/compare/v0.88.0...v0.89.0) (2026-12-06)
 
 ### Features
