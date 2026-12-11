@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.92.0](https://github.com/bruzit/ansible-collection/compare/v0.91.0...v0.92.0) (2026-12-11)
+
+### Features
+
+* **google_chrome:** turn off saving passwords ([e6764b9](https://github.com/bruzit/ansible-collection/commit/e6764b9547654f436743eb8c37f0a9f05c20534c))
+
 ## [0.91.0](https://github.com/bruzit/ansible-collection/compare/v0.90.0...v0.91.0) (2026-12-11)
 
 ### Features
