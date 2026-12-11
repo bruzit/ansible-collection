@@ -58,13 +58,13 @@
       ansible.builtin.assert:
         that:
           - k3s_node.stdout == 'True'
-          - k3s_service_ip.stdout == '172.16.128.1'
+          - k3s_service_ip.stdout == '198.18.128.1'
           - "'Encryption Status: Enabled' in k3s_encryption.stdout"
           - k3s_service.status.UnitFileState == 'enabled'
           - k3s_service.status.ActiveState == 'active'
           - k3s_table.stdout is search('tcp dport \{ 6443, 8123 \} accept')
           - k3s_table.stdout is search('udp dport 1900 accept')
-          - k3s_table.stdout is search('ip daddr 192.168.1.0/24 accept')
+          - k3s_table.stdout is search('ip daddr 192.0.2.0/24 accept')
           - k3s_table.stdout is search('iifname "cni0" accept')
           - k3s_privileged_default.rc != 0
           - k3s_privileged_default.stderr is search('violates PodSecurity "restricted:latest"')

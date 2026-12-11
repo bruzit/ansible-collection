@@ -10,8 +10,8 @@ provisioner:
         k3s_version: v1.37.3+k3s1
         k3s_token: molecule-test-token
         k3s_config:
-          cluster-cidr: 172.16.0.0/17
-          service-cidr: 172.16.128.0/18
-          cluster-dns: 172.16.128.10
+          cluster-cidr: 198.18.0.0/17
+          service-cidr: 198.18.128.0/18
+          cluster-dns: 198.18.128.10
           disable: [traefik, servicelb]
           kube-apiserver-arg: [v=2]

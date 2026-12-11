@@ -8,13 +8,13 @@
     k3s_version: v1.37.3+k3s1
     k3s_token: molecule-test-token
     k3s_config:
-      cluster-cidr: 172.16.0.0/17
-      service-cidr: 172.16.128.0/18
-      cluster-dns: 172.16.128.10
+      cluster-cidr: 198.18.0.0/17
+      service-cidr: 198.18.128.0/18
+      cluster-dns: 198.18.128.10
       disable: [traefik, servicelb]
     k3s_firewall_tcp_in: [6443, 8123]
     k3s_firewall_udp_in: [1900]
-    k3s_firewall_out: [192.168.1.0/24]
+    k3s_firewall_out: [192.0.2.0/24]
 
   roles:
     - role: bruzit.ansible.ssh_server

@@ -50,7 +50,7 @@
           - k3s_config_parsed['token-file'] == '/etc/rancher/k3s/token'
           - k3s_config_parsed['write-kubeconfig-mode'] == '0600'
           - k3s_config_parsed['kube-apiserver-arg'] == ['v=2', 'admission-control-config-file=/etc/rancher/k3s/admission.yaml']
-          - k3s_config_parsed['cluster-cidr'] == '172.16.0.0/17'
+          - k3s_config_parsed['cluster-cidr'] == '198.18.0.0/17'
           - k3s_config_parsed['disable'] == ['traefik', 'servicelb']
 
     - name: Assert the pod security defaults
