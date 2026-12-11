@@ -46,3 +46,17 @@
     state: present
     update_cache: true
   when: not ansible_check_mode
+
+- name: Create the Chrome managed policy directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/opt/chrome/policies/managed
+    state: directory
+    mode: "0755"
+
+- name: Turn off saving passwords in Chrome
+  become: true
+  ansible.builtin.copy:
+    content: "{{ {'PasswordManagerEnabled': false} | to_nice_json }}\n"
+    dest: /etc/opt/chrome/policies/managed/password_manager.json
+    mode: "0644"
