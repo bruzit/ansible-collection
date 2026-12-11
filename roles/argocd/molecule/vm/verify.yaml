@@ -1,0 +1,30 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read the Argo CD pods
+      ansible.builtin.command: k3s kubectl get pods --namespace argocd --no-headers
+      register: argocd_pods
+      changed_when: false
+
+    - name: Read the Argo CD server release
+      ansible.builtin.command: helm list --namespace argocd --kubeconfig /etc/rancher/k3s/k3s.yaml --output json
+      register: argocd_release
+      changed_when: false
+
+    - name: Read the root Application
+      ansible.builtin.command: k3s kubectl get application root --namespace argocd --output name
+      register: argocd_root
+      changed_when: false
+
+    - name: Assert Argo CD
+      ansible.builtin.assert:
+        that:
+          - argocd_pods.stdout_lines | length > 0
+          - argocd_pods.stdout_lines | reject('search', '\s(Running|Completed)\s') | list | length == 0
+          - (argocd_release.stdout | from_json)[0].name == 'argocd'
+          - (argocd_release.stdout | from_json)[0].chart == 'argo-cd-10.20.9'
+          - argocd_root.stdout == 'application.argoproj.io/root'

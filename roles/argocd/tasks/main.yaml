@@ -1,0 +1,122 @@
+---
+- name: Look up the Argo CD server
+  become: true
+  ansible.builtin.command:
+    argv:
+      - kubectl
+      - --kubeconfig
+      - "{{ argocd_kubeconfig }}"
+      - --namespace
+      - "{{ argocd_namespace }}"
+      - get
+      - deployment
+      - argocd-server
+      - --ignore-not-found
+      - --output
+      - name
+  register: argocd_server
+  changed_when: false
+  failed_when: argocd_server.rc != 0 and not ansible_check_mode
+  check_mode: false
+
+- name: Detect a missing Argo CD server
+  ansible.builtin.set_fact:
+    argocd_bootstrap: "{{ argocd_server.stdout | default('') | length == 0 }}"
+
+- name: Report the pending Argo CD bootstrap
+  ansible.builtin.debug:
+    msg: Argo CD would be installed with Helm, chart {{ argocd_chart_version }}.
+  when: argocd_bootstrap and ansible_check_mode
+
+- name: Bootstrap Argo CD
+  when: argocd_bootstrap and not ansible_check_mode
+  become: true
+  block:
+    - name: Create the values file of Argo CD
+      ansible.builtin.tempfile:
+        suffix: .argocd-values.yaml
+      register: argocd_values_file
+
+    - name: Write the values of Argo CD
+      ansible.builtin.copy:
+        content: "{{ argocd_values | to_nice_yaml(indent=2) }}"
+        dest: "{{ argocd_values_file.path }}"
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: Install Argo CD with Helm
+      ansible.builtin.command:
+        argv:
+          - helm
+          - upgrade
+          - --install
+          - argocd
+          - argo-cd
+          - --repo
+          - https://argoproj.github.io/argo-helm
+          - --version
+          - "{{ argocd_chart_version }}"
+          - --namespace
+          - "{{ argocd_namespace }}"
+          - --create-namespace
+          - --values
+          - "{{ argocd_values_file.path }}"
+          - --wait
+          - --timeout
+          - 10m
+          - --kubeconfig
+          - "{{ argocd_kubeconfig }}"
+      changed_when: true
+
+  always:
+    - name: Remove the values file of Argo CD
+      become: true
+      ansible.builtin.file:
+        path: "{{ argocd_values_file.path }}"
+        state: absent
+      when: argocd_values_file.path is defined
+
+- name: Apply the root Application
+  when: argocd_root_application | length > 0
+  become: true
+  block:
+    - name: Stat the Argo CD configuration directory
+      ansible.builtin.stat:
+        path: /etc/argocd
+      register: argocd_config_dir
+
+    - name: Create the Argo CD configuration directory
+      ansible.builtin.file:
+        path: /etc/argocd
+        state: directory
+        owner: root
+        group: root
+        mode: "0700"
+
+    # Check mode cannot create the directory, and copy fails into a missing one
+    - name: Write the root Application manifest
+      ansible.builtin.copy:
+        content: "{{ argocd_root_application | to_nice_yaml(indent=2) }}"
+        dest: /etc/argocd/root-application.yaml
+        owner: root
+        group: root
+        mode: "0600"
+      when: argocd_config_dir.stat.exists or not ansible_check_mode
+
+    - name: Apply the root Application manifest
+      ansible.builtin.command:
+        argv:
+          - kubectl
+          - --kubeconfig
+          - "{{ argocd_kubeconfig }}"
+          - apply
+          - --filename
+          - /etc/argocd/root-application.yaml
+      register: argocd_root_applied
+      until: argocd_root_applied.rc == 0
+      retries: 6
+      delay: 10
+      changed_when: "argocd_root_applied.stdout is not search('unchanged')"
+      when: not ansible_check_mode

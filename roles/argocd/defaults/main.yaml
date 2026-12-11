@@ -1,0 +1,5 @@
+---
+argocd_values: {}
+argocd_root_application: {}
+argocd_kubeconfig: /etc/rancher/k3s/k3s.yaml
+argocd_namespace: argocd

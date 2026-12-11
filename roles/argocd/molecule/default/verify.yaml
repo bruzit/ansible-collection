@@ -1,0 +1,49 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read the stub calls
+      ansible.builtin.slurp:
+        src: /var/lib/argocd-stub/calls
+      register: argocd_calls
+
+    - name: Read the values the bootstrap received
+      ansible.builtin.slurp:
+        src: /var/lib/argocd-stub/values.yaml
+      register: argocd_values_seen
+
+    - name: Stat the manifest and the temporary values
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: argocd_files
+      loop:
+        - /etc/argocd/root-application.yaml
+        - /etc/argocd
+
+    - name: Find leftover values files
+      ansible.builtin.find:
+        paths: /tmp
+        patterns: "*.argocd-values.yaml"
+      register: argocd_leftover
+
+    - name: Assert the bootstrap
+      vars:
+        argocd_lines: "{{ (argocd_calls.content | b64decode).splitlines() }}"
+        argocd_helm_call: >-
+          helm upgrade --install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version 10.20.9
+          --namespace argocd --create-namespace --values \S+ --wait --timeout 10m --kubeconfig /etc/molecule-kubeconfig$
+        argocd_apply_call: >-
+          kubectl --kubeconfig /etc/molecule-kubeconfig apply --filename /etc/argocd/root-application.yaml$
+      ansible.builtin.assert:
+        that:
+          - argocd_lines | select('match', 'helm ') | list | length == 1
+          - argocd_lines | select('match', argocd_helm_call) | list | length == 1
+          - argocd_lines | select('match', argocd_apply_call) | list | length >= 1
+          - (argocd_values_seen.content | b64decode | from_yaml).dex.enabled is false
+          - (argocd_values_seen.content | b64decode | from_yaml).applicationSet.replicas == 0
+          - argocd_files.results[0].stat.mode == '0600'
+          - argocd_files.results[1].stat.mode == '0700'
+          - argocd_leftover.matched == 0

@@ -1,0 +1,39 @@
+---
+argument_specs:
+  main:
+    short_description: One-time bootstrap of Argo CD with Helm, then a root Application.
+    description:
+      - Installs the C(argo-cd) chart from C(https://argoproj.github.io/argo-helm) as release C(argocd), so the
+        resources are named C(argocd-server) and so on, only while the Deployment C(argocd-server) does not exist
+        in O(argocd_namespace). Afterwards Argo CD manages its own chart from git and this role never touches it,
+        so a changed O(argocd_chart_version) or O(argocd_values) has no effect on an existing installation.
+      - The values go to a temporary file, removed afterwards, and C(helm) waits for the release up to 10 minutes.
+      - Applies O(argocd_root_application) with C(kubectl apply) on every run, reported as changed only when
+        kubectl changes the object. The manifest is kept in C(/etc/argocd/root-application.yaml) (C(0600)).
+      - Needs C(kubectl) in the C(PATH) and a reachable cluster. The C(k3s) role provides both on its node.
+      - Check mode reads the cluster when it can, reports a pending bootstrap and changes nothing; an unreachable
+        cluster is no failure there.
+    options:
+      argocd_chart_version:
+        type: str
+        required: true
+        description: Version of the C(argo-cd) chart, e.g. C(10.20.9). Used for the bootstrap only.
+      argocd_values:
+        type: dict
+        default: {}
+        description: Helm values for the bootstrap, overrides of the chart defaults only.
+      argocd_root_application:
+        type: dict
+        default: {}
+        description:
+          - Complete C(argoproj.io/v1alpha1) C(Application) manifest, applied after the install, usually the root
+            of an app-of-apps tree that also holds Argo CD itself.
+          - Empty skips it.
+      argocd_kubeconfig:
+        type: str
+        default: /etc/rancher/k3s/k3s.yaml
+        description: Kubeconfig of the target cluster, readable by root.
+      argocd_namespace:
+        type: str
+        default: argocd
+        description: Namespace of the release, created by the bootstrap.

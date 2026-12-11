@@ -1,0 +1,50 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: ../../../../.config/molecule/prepare.yaml
+
+- name: Install the stub cluster tools
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Create the stub state directory
+      ansible.builtin.file:
+        path: /var/lib/argocd-stub
+        state: directory
+        mode: "0755"
+
+    # Only the install is stubbed; version and completion reach the real helm of the helm role
+    # /usr/local/sbin precedes /usr/local/bin, where the helm role installs the real binary
+    - name: Install the stub kubectl
+      ansible.builtin.copy:
+        content: |
+          #!/bin/sh
+          echo "kubectl $*" >> /var/lib/argocd-stub/calls
+          case " $* " in
+            *" get deployment "*)
+              [ -e /var/lib/argocd-stub/installed ] && echo deployment.apps/argocd-server
+              exit 0 ;;
+            *" apply "*)
+              if [ -e /var/lib/argocd-stub/applied ]; then
+                echo application.argoproj.io/root unchanged
+              else
+                touch /var/lib/argocd-stub/applied
+                echo application.argoproj.io/root created
+              fi ;;
+          esac
+        dest: /usr/local/sbin/kubectl
+        mode: "0755"
+
+    - name: Install the stub helm
+      ansible.builtin.copy:
+        content: |
+          #!/bin/sh
+          [ "$1" = upgrade ] || exec /usr/local/bin/helm "$@"
+          echo "helm $*" >> /var/lib/argocd-stub/calls
+          while [ $# -gt 0 ]; do
+            [ "$1" = --values ] && cp "$2" /var/lib/argocd-stub/values.yaml
+            shift
+          done
+          touch /var/lib/argocd-stub/installed
+        dest: /usr/local/sbin/helm
+        mode: "0755"

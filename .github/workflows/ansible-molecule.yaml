@@ -33,7 +33,8 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
           VM_ROLES: >-
-            [{"role": "grub", "scenario": "vm"}, {"role": "k3s", "scenario": "vm"}, {"role": "nftables", "scenario": "vm"},
+            [{"role": "argocd", "scenario": "vm"}, {"role": "grub", "scenario": "vm"}, {"role": "k3s", "scenario": "vm"},
+            {"role": "nftables", "scenario": "vm"},
             {"role": "snap", "scenario": "vm"}, {"role": "system", "scenario": "reboot"}, {"role": "tmp", "scenario": "vm"}]
         run: |
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
