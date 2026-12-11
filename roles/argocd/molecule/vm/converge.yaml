@@ -1,0 +1,39 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+
+  vars:
+    nftables_enabled: true
+    k3s_version: v1.37.3+k3s1
+    k3s_token: molecule-test-token
+    k3s_config:
+      cluster-cidr: 172.16.0.0/17
+      service-cidr: 172.16.128.0/18
+      cluster-dns: 172.16.128.10
+      disable: [traefik, servicelb]
+    argocd_chart_version: 10.20.9
+    argocd_values:
+      dex: {enabled: false}
+      notifications: {enabled: false}
+      applicationSet: {replicas: 0}
+    argocd_root_application:
+      apiVersion: argoproj.io/v1alpha1
+      kind: Application
+      metadata:
+        name: root
+        namespace: argocd
+      spec:
+        project: default
+        source:
+          repoURL: https://github.com/argoproj/argocd-example-apps
+          targetRevision: HEAD
+          path: guestbook
+        destination:
+          server: https://kubernetes.default.svc
+          namespace: guestbook
+
+  roles:
+    - role: bruzit.ansible.ssh_server
+    - role: bruzit.ansible.k3s
+    - role: bruzit.ansible.argocd

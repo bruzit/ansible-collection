@@ -1,0 +1,29 @@
+---
+# No cluster in the container: stub helm and kubectl log their calls and keep the cluster state in files,
+# so the role's commands, bootstrap-once behaviour and apply result are tested; the real cluster is the vm scenario
+provisioner:
+  playbooks:
+    prepare: prepare.yaml
+  inventory:
+    group_vars:
+      all:
+        argocd_chart_version: 10.20.9
+        argocd_kubeconfig: /etc/molecule-kubeconfig
+        argocd_values:
+          dex: {enabled: false}
+          applicationSet: {replicas: 0}
+        argocd_root_application:
+          apiVersion: argoproj.io/v1alpha1
+          kind: Application
+          metadata:
+            name: root
+            namespace: argocd
+          spec:
+            project: default
+            source:
+              repoURL: https://github.com/argoproj/argocd-example-apps
+              targetRevision: HEAD
+              path: guestbook
+            destination:
+              server: https://kubernetes.default.svc
+              namespace: guestbook
