@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.95.0](https://github.com/bruzit/ansible-collection/compare/v0.94.0...v0.95.0) (2026-12-12)
+
+### Features
+
+* **krusader:** add role installing krusader from the ubuntu archive ([25abfef](https://github.com/bruzit/ansible-collection/commit/25abfef7b909a0614d57282f57579ca8ba01cf56))
+
 ## [0.94.0](https://github.com/bruzit/ansible-collection/compare/v0.93.0...v0.94.0) (2026-12-12)
 
 ### Features
