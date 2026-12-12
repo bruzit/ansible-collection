@@ -1,7 +1,7 @@
 ---
 argument_specs:
   main:
-    short_description: Install Claude Code, latest, checksum verified, optionally /voice recorder, deep-merge user and project local settings, install plugins.
+    short_description: Install Claude Code, latest, checksum verified, optional /voice recorder, merge settings, install plugins, trust directories.
     options:
       claude_settings:
         type: dict
@@ -15,6 +15,14 @@ argument_specs:
         default: null
         description:
           - Sets C(defaultToAgentsView) in C(~/.claude.json) (global config, not C(settings.json)). Unset leaves it alone.
+      claude_trusted_directories:
+        type: list
+        elements: path
+        default: []
+        description:
+          - Each directory and its non-hidden direct subdirectories are marked trusted in C(~/.claude.json) (C(projects.<dir>.hasTrustDialogAccepted)).
+          - Claude Code trusts exact paths only, so background sessions in a subdirectory need its own entry.
+          - Subdirectories created later stay untrusted until the next run. Trust is never removed.
       claude_statusline_src:
         type: path
         default: null
