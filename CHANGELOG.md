@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.98.0](https://github.com/bruzit/ansible-collection/compare/v0.97.0...v0.98.0) (2026-12-12)
+
+### Features
+
+* **kget:** add role installing kget from the ubuntu archive ([944807e](https://github.com/bruzit/ansible-collection/commit/944807ef8c3b2fc6426785283733796032746c0e))
+
 ## [0.97.0](https://github.com/bruzit/ansible-collection/compare/v0.96.0...v0.97.0) (2026-12-12)
 
 ### Features
