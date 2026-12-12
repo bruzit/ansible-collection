@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.96.0](https://github.com/bruzit/ansible-collection/compare/v0.95.0...v0.96.0) (2026-12-12)
+
+### Features
+
+* **tmux:** add role installing tmux from the ubuntu archive ([e54bf59](https://github.com/bruzit/ansible-collection/commit/e54bf596b6b023241a03b73e826dd8fac795a240))
+
 ## [0.95.0](https://github.com/bruzit/ansible-collection/compare/v0.94.0...v0.95.0) (2026-12-12)
 
 ### Features
