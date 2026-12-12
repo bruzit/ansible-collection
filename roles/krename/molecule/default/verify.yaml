@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert KRename is installed
+      ansible.builtin.assert:
+        that:
+          - "'krename' in ansible_facts['packages']"
+
+    - name: Stat KRename binary
+      ansible.builtin.stat:
+        path: /usr/bin/krename
+      register: krename_binary
+
+    - name: Assert KRename binary is executable
+      ansible.builtin.assert:
+        that:
+          - krename_binary.stat.executable
