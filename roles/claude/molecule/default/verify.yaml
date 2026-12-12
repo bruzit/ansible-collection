@@ -8,6 +8,10 @@
       register: claude_version
       changed_when: false
 
+    - name: Check wl-paste is installed
+      ansible.builtin.command: wl-paste --version
+      changed_when: false
+
     - name: Check SoX has PulseAudio support
       ansible.builtin.shell: set -o pipefail && sox -h | grep -w pulseaudio
       args:
