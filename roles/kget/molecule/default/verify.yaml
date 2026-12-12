@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert KGet is installed
+      ansible.builtin.assert:
+        that:
+          - "'kget' in ansible_facts['packages']"
+
+    - name: Stat KGet binary
+      ansible.builtin.stat:
+        path: /usr/bin/kget
+      register: kget_binary
+
+    - name: Assert KGet binary is executable
+      ansible.builtin.assert:
+        that:
+          - kget_binary.stat.executable
