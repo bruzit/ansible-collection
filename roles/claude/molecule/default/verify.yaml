@@ -74,4 +74,7 @@
         that:
           - global_config.defaultToAgentsView is true
           - global_config.numStartups == 3
+          - global_config.projects[ansible_facts['env']['HOME'] ~ '/foo'].hasTrustDialogAccepted is true
+          - global_config.projects[ansible_facts['env']['HOME'] ~ '/foo/bar'].hasTrustDialogAccepted is true
+          - (ansible_facts['env']['HOME'] ~ '/foo/.baz') not in global_config.projects
         fail_msg: "{{ claude_global_config.content | b64decode }}"

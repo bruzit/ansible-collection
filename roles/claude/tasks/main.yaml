@@ -102,3 +102,19 @@
     claude_settings_merge:
       defaultToAgentsView: "{{ claude_default_agents_view }}"
   when: claude_default_agents_view is not none
+
+- name: Find Claude Code trusted directories' subdirectories
+  ansible.builtin.find:
+    paths: "{{ claude_trusted_directories }}"
+    file_type: directory
+  register: claude_trusted_subdirectories
+  when: claude_trusted_directories | length > 0
+
+- name: Trust Claude Code directories in global config
+  ansible.builtin.include_tasks: settings.yaml
+  vars:
+    claude_trusted_paths: "{{ claude_trusted_directories + claude_trusted_subdirectories.files | map(attribute='path') | list }}"
+    claude_settings_path: "{{ ansible_facts['env']['HOME'] }}/.claude.json"
+    claude_settings_merge:
+      projects: "{{ dict(claude_trusted_paths | product([{'hasTrustDialogAccepted': true}])) }}"
+  when: claude_trusted_directories | length > 0

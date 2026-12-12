@@ -30,6 +30,15 @@
         mode: "0600"
         force: false
 
+    - name: Create trusted directory, a subdirectory and a hidden one
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/foo/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - bar
+        - .baz
+
     - name: Create project directory
       ansible.builtin.file:
         path: "{{ ansible_facts['env']['HOME'] }}/Projects/demo"
@@ -68,6 +77,8 @@
   roles:
     - role: claude
       claude_default_agents_view: true
+      claude_trusted_directories:
+        - "{{ ansible_facts['env']['HOME'] }}/foo"
       claude_voice: true
       claude_statusline_src: "{{ playbook_dir }}/statusline"
       claude_settings:
