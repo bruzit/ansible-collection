@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.97.0](https://github.com/bruzit/ansible-collection/compare/v0.96.0...v0.97.0) (2026-12-12)
+
+### Features
+
+* **kdiff3:** add role installing kdiff3 from the ubuntu archive ([7e8afc0](https://github.com/bruzit/ansible-collection/commit/7e8afc0e1e55ed65fab3352b0d419a0f4185dbff))
+
 ## [0.96.0](https://github.com/bruzit/ansible-collection/compare/v0.95.0...v0.96.0) (2026-12-12)
 
 ### Features
