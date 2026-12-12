@@ -1,0 +1,6 @@
+---
+- name: Install KRename
+  become: true
+  ansible.builtin.apt:
+    name: krename
+    state: present
