@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.93.0](https://github.com/bruzit/ansible-collection/compare/v0.92.0...v0.93.0) (2026-12-12)
+
+### Features
+
+* **claude:** install wl-clipboard for image paste ([6b3e0b2](https://github.com/bruzit/ansible-collection/commit/6b3e0b24af36317e0e55481b1b3bdfd8b25d700d))
+
 ## [0.92.0](https://github.com/bruzit/ansible-collection/compare/v0.91.0...v0.92.0) (2026-12-11)
 
 ### Features
