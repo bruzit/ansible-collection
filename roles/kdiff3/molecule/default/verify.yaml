@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert KDiff3 is installed
+      ansible.builtin.assert:
+        that:
+          - "'kdiff3' in ansible_facts['packages']"
+
+    - name: Stat KDiff3 binary
+      ansible.builtin.stat:
+        path: /usr/bin/kdiff3
+      register: kdiff3_binary
+
+    - name: Assert KDiff3 binary is executable
+      ansible.builtin.assert:
+        that:
+          - kdiff3_binary.stat.executable
