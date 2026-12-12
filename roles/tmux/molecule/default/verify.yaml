@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert tmux is installed
+      ansible.builtin.assert:
+        that:
+          - "'tmux' in ansible_facts['packages']"
+
+    - name: Check tmux runs
+      ansible.builtin.command: tmux -V
+      register: tmux_output
+      changed_when: false
+
+    - name: Assert tmux output
+      ansible.builtin.assert:
+        that:
+          - "'tmux' in tmux_output.stdout"
