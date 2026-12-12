@@ -1,0 +1,6 @@
+---
+- name: Install KGet
+  become: true
+  ansible.builtin.apt:
+    name: kget
+    state: present
