@@ -1,4 +1,11 @@
 ---
+- name: Install the nftables rules of thunderbird
+  ansible.builtin.include_role:
+    name: bruzit.ansible.nftables
+    tasks_from: rules
+  vars:
+    nftables_rules_name: thunderbird
+
 - name: Install Thunderbird
   become: true
   community.general.flatpak:
