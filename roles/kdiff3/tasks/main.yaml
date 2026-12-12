@@ -1,0 +1,6 @@
+---
+- name: Install KDiff3
+  become: true
+  ansible.builtin.apt:
+    name: kdiff3
+    state: present
