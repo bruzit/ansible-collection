@@ -1,0 +1,6 @@
+---
+- name: Install Krusader
+  become: true
+  ansible.builtin.apt:
+    name: krusader
+    state: present

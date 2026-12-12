@@ -1,0 +1,27 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert Krusader is installed
+      ansible.builtin.assert:
+        that:
+          - "'krusader' in ansible_facts['packages']"
+
+    - name: Check Krusader runs
+      ansible.builtin.command: krusader --version
+      environment:
+        QT_QPA_PLATFORM: offscreen
+      register: krusader_output
+      changed_when: false
+
+    - name: Assert Krusader output
+      ansible.builtin.assert:
+        that:
+          - "'krusader' in krusader_output.stdout"
