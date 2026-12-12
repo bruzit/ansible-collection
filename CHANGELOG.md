@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.94.0](https://github.com/bruzit/ansible-collection/compare/v0.93.0...v0.94.0) (2026-12-12)
+
+### Features
+
+* **claude:** trust declared directories and their subdirectories ([41936bb](https://github.com/bruzit/ansible-collection/commit/41936bbe994eab1fc309678196d7f0d0c2895514))
+
 ## [0.93.0](https://github.com/bruzit/ansible-collection/compare/v0.92.0...v0.93.0) (2026-12-12)
 
 ### Features
