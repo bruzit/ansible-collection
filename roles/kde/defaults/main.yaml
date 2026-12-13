@@ -11,3 +11,4 @@ kde_user_settings:
   - {file: kcminputrc, groups: [Keyboard], key: NumLock, value: "0"}
   - {file: kcminputrc, groups: [Keyboard], key: RepeatDelay, value: "200"}
   - {file: kcminputrc, groups: [Keyboard], key: RepeatRate, value: "50"}
+  - {file: ksmserverrc, groups: [General], key: confirmLogout, value: "false"}
