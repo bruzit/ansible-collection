@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.101.0](https://github.com/bruzit/ansible-collection/compare/v0.100.0...v0.101.0) (2026-12-13)
+
+### Features
+
+* **kde:** set non-default user settings ([e9d562d](https://github.com/bruzit/ansible-collection/commit/e9d562d45f6af36b6379ae286458e01a0388c377))
+
 ## [0.100.0](https://github.com/bruzit/ansible-collection/compare/v0.99.0...v0.100.0) (2026-12-13)
 
 ### Features
