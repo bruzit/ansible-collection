@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert darktable is installed
+      ansible.builtin.assert:
+        that:
+          - "'darktable' in ansible_facts['packages']"
+
+    - name: Stat darktable binary
+      ansible.builtin.stat:
+        path: /usr/bin/darktable
+      register: darktable_binary
+
+    - name: Assert darktable binary is executable
+      ansible.builtin.assert:
+        that:
+          - darktable_binary.stat.executable
