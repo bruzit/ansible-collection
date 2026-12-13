@@ -122,3 +122,22 @@
     - name: Assert the per-device forcing is ignored
       ansible.builtin.assert:
         that: kde_verify_force.stdout | trim in ['', 'false']
+
+    - name: Load the non-default user settings
+      ansible.builtin.include_vars: ../../defaults/main.yaml
+
+    - name: Read the non-default user settings
+      ansible.builtin.command: "{{ kde_verify_kreadconfig }} --file {{ item.file }} --group {{ item.groups | first }} --key {{ item.key }}"
+      environment: "{{ kde_verify_env }}"
+      register: kde_verify_user
+      changed_when: false
+      loop: "{{ kde_user_settings }}"
+      loop_control:
+        label: "{{ item.file }} {{ item.key }}"
+
+    - name: Assert the non-default user settings
+      ansible.builtin.assert:
+        that: item.stdout | trim == item.item.value
+      loop: "{{ kde_verify_user.results }}"
+      loop_control:
+        label: "{{ item.item.file }} {{ item.item.key }}"

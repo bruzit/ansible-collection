@@ -34,3 +34,27 @@
         AutomountUnknownDevices=false
   loop_control:
     label: "{{ item.name }}"
+
+- name: Read the user KDE settings that differ from defaults
+  become: true
+  become_user: "{{ kde_user }}"
+  ansible.builtin.command: >-
+    {{ kde_user_kreadconfig }} --file {{ item.file }} {% for g in item.groups %}--group {{ g }} {% endfor %}--key {{ item.key }}
+  register: kde_user_read
+  changed_when: false
+  loop: "{{ kde_user_settings }}"
+  loop_control:
+    label: "{{ item.file }} {{ item.key }}"
+
+- name: Write the user KDE settings that differ from defaults
+  become: true
+  become_user: "{{ kde_user }}"
+  ansible.builtin.command: >-
+    {{ kde_user_kwriteconfig }} --file {{ item.item.file }}
+    {% for g in item.item.groups %}--group {{ g }} {% endfor %}
+    --key {{ item.item.key }} {{ item.item.value | quote }}
+  loop: "{{ kde_user_read.results }}"
+  when: item.stdout | trim != item.item.value
+  changed_when: true
+  loop_control:
+    label: "{{ item.item.file }} {{ item.item.key }}"
