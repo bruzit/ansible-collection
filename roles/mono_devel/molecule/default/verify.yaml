@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert Mono development tools is installed
+      ansible.builtin.assert:
+        that:
+          - "'mono-devel' in ansible_facts['packages']"
+
+    - name: Stat Mono development tools binary
+      ansible.builtin.stat:
+        path: /usr/bin/mcs
+      register: mono_devel_binary
+
+    - name: Assert Mono development tools binary is executable
+      ansible.builtin.assert:
+        that:
+          - mono_devel_binary.stat.executable
