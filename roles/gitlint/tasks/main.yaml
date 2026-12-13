@@ -1,0 +1,6 @@
+---
+- name: Install gitlint
+  become: true
+  ansible.builtin.apt:
+    name: gitlint
+    state: present

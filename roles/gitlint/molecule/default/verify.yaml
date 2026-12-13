@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert gitlint is installed
+      ansible.builtin.assert:
+        that:
+          - "'gitlint' in ansible_facts['packages']"
+
+    - name: Stat gitlint binary
+      ansible.builtin.stat:
+        path: /usr/bin/gitlint
+      register: gitlint_binary
+
+    - name: Assert gitlint binary is executable
+      ansible.builtin.assert:
+        that:
+          - gitlint_binary.stat.executable
