@@ -8,7 +8,6 @@ kde_user_settings:
   - {file: kwinrc, groups: [Desktops], key: Name_2, value: "Desktop 2"}
   - {file: kxkbrc, groups: [Layout], key: Use, value: "true"}
   - {file: kxkbrc, groups: [Layout], key: LayoutList, value: "us,cz"}
-  - {file: kcminputrc, groups: [Keyboard], key: NumLock, value: "1"}
+  - {file: kcminputrc, groups: [Keyboard], key: NumLock, value: "0"}
   - {file: kcminputrc, groups: [Keyboard], key: RepeatDelay, value: "200"}
   - {file: kcminputrc, groups: [Keyboard], key: RepeatRate, value: "50"}
-  - {file: ksmserverrc, groups: [General], key: showLogoutScreen, value: "false"}
