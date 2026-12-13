@@ -1,0 +1,15 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Check tflint runs
+      ansible.builtin.command: tflint --version
+      register: tflint_version
+      changed_when: false
+
+    - name: Assert tflint output
+      ansible.builtin.assert:
+        that:
+          - "'TFLint version' in tflint_version.stdout"

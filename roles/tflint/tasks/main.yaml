@@ -1,0 +1,11 @@
+---
+- name: Install tflint
+  ansible.builtin.include_role:
+    name: bruzit.ansible.github_binary
+  vars:
+    github_binary_name: tflint
+    github_binary_repository: terraform-linters/tflint
+    github_binary_asset: tflint_linux_amd64.zip
+    github_binary_sums: checksums.txt
+    github_binary_member: tflint
+    github_binary_version_command: tflint --version
