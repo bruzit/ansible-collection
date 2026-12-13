@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert pre-commit is installed
+      ansible.builtin.assert:
+        that:
+          - "'pre-commit' in ansible_facts['packages']"
+
+    - name: Stat pre-commit binary
+      ansible.builtin.stat:
+        path: /usr/bin/pre-commit
+      register: pre_commit_binary
+
+    - name: Assert pre-commit binary is executable
+      ansible.builtin.assert:
+        that:
+          - pre_commit_binary.stat.executable
