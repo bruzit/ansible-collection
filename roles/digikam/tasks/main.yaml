@@ -1,0 +1,6 @@
+---
+- name: Install digiKam
+  become: true
+  ansible.builtin.apt:
+    name: digikam
+    state: present
