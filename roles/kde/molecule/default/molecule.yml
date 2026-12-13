@@ -13,5 +13,6 @@ provisioner:
     group_vars:
       all:
         nftables_enabled: false
+        kde_user: root
   playbooks:
     prepare: prepare.yaml

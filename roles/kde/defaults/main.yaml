@@ -1,0 +1,14 @@
+---
+kde_user_kreadconfig: "kreadconfig{{ '5' if ansible_facts['distribution_version'] is version('26.04', '<') else '6' }}"
+kde_user_kwriteconfig: "kwriteconfig{{ '5' if ansible_facts['distribution_version'] is version('26.04', '<') else '6' }}"
+kde_user_settings:
+  - {file: kwinrc, groups: [Desktops], key: Number, value: "2"}
+  - {file: kwinrc, groups: [Desktops], key: Rows, value: "1"}
+  - {file: kwinrc, groups: [Desktops], key: Name_1, value: "Desktop 1"}
+  - {file: kwinrc, groups: [Desktops], key: Name_2, value: "Desktop 2"}
+  - {file: kxkbrc, groups: [Layout], key: Use, value: "true"}
+  - {file: kxkbrc, groups: [Layout], key: LayoutList, value: "us,cz"}
+  - {file: kcminputrc, groups: [Keyboard], key: NumLock, value: "1"}
+  - {file: kcminputrc, groups: [Keyboard], key: RepeatDelay, value: "200"}
+  - {file: kcminputrc, groups: [Keyboard], key: RepeatRate, value: "50"}
+  - {file: ksmserverrc, groups: [General], key: showLogoutScreen, value: "false"}
