@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert RawTherapee is installed
+      ansible.builtin.assert:
+        that:
+          - "'rawtherapee' in ansible_facts['packages']"
+
+    - name: Stat RawTherapee binary
+      ansible.builtin.stat:
+        path: /usr/bin/rawtherapee
+      register: rawtherapee_binary
+
+    - name: Assert RawTherapee binary is executable
+      ansible.builtin.assert:
+        that:
+          - rawtherapee_binary.stat.executable

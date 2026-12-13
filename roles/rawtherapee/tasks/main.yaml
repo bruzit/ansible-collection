@@ -1,0 +1,6 @@
+---
+- name: Install RawTherapee
+  become: true
+  ansible.builtin.apt:
+    name: rawtherapee
+    state: present
