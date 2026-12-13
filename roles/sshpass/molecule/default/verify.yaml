@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert sshpass is installed
+      ansible.builtin.assert:
+        that:
+          - "'sshpass' in ansible_facts['packages']"
+
+    - name: Stat sshpass binary
+      ansible.builtin.stat:
+        path: /usr/bin/sshpass
+      register: sshpass_binary
+
+    - name: Assert sshpass binary is executable
+      ansible.builtin.assert:
+        that:
+          - sshpass_binary.stat.executable
