@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.102.0](https://github.com/bruzit/ansible-collection/compare/v0.101.1...v0.102.0) (2026-12-13)
+
+### Features
+
+* **kde:** disable logout confirmation ([fbc0654](https://github.com/bruzit/ansible-collection/commit/fbc06543a62d58704c72d22095d482d0d8afd50f))
+
 ## [0.101.1](https://github.com/bruzit/ansible-collection/compare/v0.101.0...v0.101.1) (2026-12-13)
 
 ### Bug Fixes
