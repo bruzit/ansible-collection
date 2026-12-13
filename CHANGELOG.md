@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.100.0](https://github.com/bruzit/ansible-collection/compare/v0.99.0...v0.100.0) (2026-12-13)
+
+### Features
+
+* **thunderbird:** allow smtp submission and imaps out in nftables ([1ba356c](https://github.com/bruzit/ansible-collection/commit/1ba356c29b07d0a5f19f83ab44afd975b7cee94f))
+
 ## [0.99.0](https://github.com/bruzit/ansible-collection/compare/v0.98.0...v0.99.0) (2026-12-13)
 
 ### Features
