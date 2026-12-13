@@ -141,3 +141,13 @@
       loop: "{{ kde_verify_user.results }}"
       loop_control:
         label: "{{ item.item.file }} {{ item.item.key }}"
+
+    - name: Read the unmanaged user setting
+      ansible.builtin.command: "{{ kde_verify_kreadconfig }} --file kcminputrc --group Mouse --key XLbInptPointerAcceleration"
+      environment: "{{ kde_verify_env }}"
+      register: kde_verify_unmanaged
+      changed_when: false
+
+    - name: Assert the unmanaged user setting is kept
+      ansible.builtin.assert:
+        that: kde_verify_unmanaged.stdout | trim == '0.5'
