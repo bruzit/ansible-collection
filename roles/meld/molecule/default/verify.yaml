@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert Meld is installed
+      ansible.builtin.assert:
+        that:
+          - "'meld' in ansible_facts['packages']"
+
+    - name: Stat Meld binary
+      ansible.builtin.stat:
+        path: /usr/bin/meld
+      register: meld_binary
+
+    - name: Assert Meld binary is executable
+      ansible.builtin.assert:
+        that:
+          - meld_binary.stat.executable

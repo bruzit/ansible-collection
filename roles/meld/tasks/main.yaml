@@ -1,0 +1,6 @@
+---
+- name: Install Meld
+  become: true
+  ansible.builtin.apt:
+    name: meld
+    state: present
