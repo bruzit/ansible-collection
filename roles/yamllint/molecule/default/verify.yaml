@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert yamllint is installed
+      ansible.builtin.assert:
+        that:
+          - "'yamllint' in ansible_facts['packages']"
+
+    - name: Stat yamllint binary
+      ansible.builtin.stat:
+        path: /usr/bin/yamllint
+      register: yamllint_binary
+
+    - name: Assert yamllint binary is executable
+      ansible.builtin.assert:
+        that:
+          - yamllint_binary.stat.executable
