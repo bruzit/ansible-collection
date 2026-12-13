@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert git-extras is installed
+      ansible.builtin.assert:
+        that:
+          - "'git-extras' in ansible_facts['packages']"
+
+    - name: Stat git-extras binary
+      ansible.builtin.stat:
+        path: /usr/bin/git-extras
+      register: git_extras_binary
+
+    - name: Assert git-extras binary is executable
+      ansible.builtin.assert:
+        that:
+          - git_extras_binary.stat.executable

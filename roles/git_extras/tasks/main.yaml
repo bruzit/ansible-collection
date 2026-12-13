@@ -1,0 +1,6 @@
+---
+- name: Install git-extras
+  become: true
+  ansible.builtin.apt:
+    name: git-extras
+    state: present
