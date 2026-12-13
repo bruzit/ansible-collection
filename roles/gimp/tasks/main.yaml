@@ -1,0 +1,6 @@
+---
+- name: Install GIMP
+  become: true
+  ansible.builtin.apt:
+    name: gimp
+    state: present

@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert GIMP is installed
+      ansible.builtin.assert:
+        that:
+          - "'gimp' in ansible_facts['packages']"
+
+    - name: Stat GIMP binary
+      ansible.builtin.stat:
+        path: /usr/bin/gimp
+      register: gimp_binary
+
+    - name: Assert GIMP binary is executable
+      ansible.builtin.assert:
+        that:
+          - gimp_binary.stat.executable
