@@ -1,0 +1,6 @@
+---
+- name: Install darktable
+  become: true
+  ansible.builtin.apt:
+    name: darktable
+    state: present
