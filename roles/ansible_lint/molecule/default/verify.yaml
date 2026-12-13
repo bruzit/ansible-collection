@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert ansible-lint is installed
+      ansible.builtin.assert:
+        that:
+          - "'ansible-lint' in ansible_facts['packages']"
+
+    - name: Stat ansible-lint binary
+      ansible.builtin.stat:
+        path: /usr/bin/ansible-lint
+      register: ansible_lint_binary
+
+    - name: Assert ansible-lint binary is executable
+      ansible.builtin.assert:
+        that:
+          - ansible_lint_binary.stat.executable

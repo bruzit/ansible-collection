@@ -1,0 +1,6 @@
+---
+- name: Install ansible-lint
+  become: true
+  ansible.builtin.apt:
+    name: ansible-lint
+    state: present
