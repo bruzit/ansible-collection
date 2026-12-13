@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert Audacity is installed
+      ansible.builtin.assert:
+        that:
+          - "'audacity' in ansible_facts['packages']"
+
+    - name: Stat Audacity binary
+      ansible.builtin.stat:
+        path: /usr/bin/audacity
+      register: audacity_binary
+
+    - name: Assert Audacity binary is executable
+      ansible.builtin.assert:
+        that:
+          - audacity_binary.stat.executable
