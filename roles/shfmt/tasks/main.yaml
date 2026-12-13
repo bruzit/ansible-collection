@@ -1,0 +1,6 @@
+---
+- name: Install shfmt
+  become: true
+  ansible.builtin.apt:
+    name: shfmt
+    state: present
