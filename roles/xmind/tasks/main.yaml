@@ -1,0 +1,6 @@
+---
+- name: Install XMind
+  become: true
+  community.general.flatpak:
+    name: net.xmind.XMind
+    state: present
