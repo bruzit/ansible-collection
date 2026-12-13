@@ -1,0 +1,6 @@
+---
+- name: Install codespell
+  become: true
+  ansible.builtin.apt:
+    name: codespell
+    state: present
