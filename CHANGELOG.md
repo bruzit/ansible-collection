@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.101.1](https://github.com/bruzit/ansible-collection/compare/v0.101.0...v0.101.1) (2026-12-13)
+
+### Bug Fixes
+
+* **kde:** correct numlock value and drop unknown logout key ([ed62fd2](https://github.com/bruzit/ansible-collection/commit/ed62fd2d919ee223671d237a83f3877361a4123d))
+
 ## [0.101.0](https://github.com/bruzit/ansible-collection/compare/v0.100.0...v0.101.0) (2026-12-13)
 
 ### Features
