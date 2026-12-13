@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.99.0](https://github.com/bruzit/ansible-collection/compare/v0.98.0...v0.99.0) (2026-12-13)
+
+### Features
+
+* **krename:** add role installing krename from the ubuntu archive ([e1c47d3](https://github.com/bruzit/ansible-collection/commit/e1c47d356004fb82405a772764669a85ebc859d2))
+
 ## [0.98.0](https://github.com/bruzit/ansible-collection/compare/v0.97.0...v0.98.0) (2026-12-12)
 
 ### Features
