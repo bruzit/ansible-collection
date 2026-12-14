@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.103.0](https://github.com/bruzit/ansible-collection/compare/v0.102.0...v0.103.0) (2026-12-14)
+
+### Features
+
+* **git_extras:** add role installing git-extras from the ubuntu archive ([8129d92](https://github.com/bruzit/ansible-collection/commit/8129d92cd8ec70c4ce813b6f509ca512b4a2beb8))
+
 ## [0.102.0](https://github.com/bruzit/ansible-collection/compare/v0.101.1...v0.102.0) (2026-12-13)
 
 ### Features
