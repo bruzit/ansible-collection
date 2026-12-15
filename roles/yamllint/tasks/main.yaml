@@ -1,0 +1,6 @@
+---
+- name: Install yamllint
+  become: true
+  ansible.builtin.apt:
+    name: yamllint
+    state: present
