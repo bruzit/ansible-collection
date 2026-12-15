@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert shfmt is installed
+      ansible.builtin.assert:
+        that:
+          - "'shfmt' in ansible_facts['packages']"
+
+    - name: Stat shfmt binary
+      ansible.builtin.stat:
+        path: /usr/bin/shfmt
+      register: shfmt_binary
+
+    - name: Assert shfmt binary is executable
+      ansible.builtin.assert:
+        that:
+          - shfmt_binary.stat.executable
