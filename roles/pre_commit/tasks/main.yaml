@@ -1,0 +1,6 @@
+---
+- name: Install pre-commit
+  become: true
+  ansible.builtin.apt:
+    name: pre-commit
+    state: present
