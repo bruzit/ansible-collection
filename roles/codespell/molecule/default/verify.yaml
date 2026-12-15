@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert codespell is installed
+      ansible.builtin.assert:
+        that:
+          - "'codespell' in ansible_facts['packages']"
+
+    - name: Stat codespell binary
+      ansible.builtin.stat:
+        path: /usr/bin/codespell
+      register: codespell_binary
+
+    - name: Assert codespell binary is executable
+      ansible.builtin.assert:
+        that:
+          - codespell_binary.stat.executable
