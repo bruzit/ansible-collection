@@ -1,0 +1,6 @@
+---
+- name: Install exfatprogs
+  become: true
+  ansible.builtin.apt:
+    name: exfatprogs
+    state: present
