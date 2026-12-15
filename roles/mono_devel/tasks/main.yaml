@@ -1,0 +1,6 @@
+---
+- name: Install Mono development tools
+  become: true
+  ansible.builtin.apt:
+    name: mono-devel
+    state: present
