@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert xclip is installed
+      ansible.builtin.assert:
+        that:
+          - "'xclip' in ansible_facts['packages']"
+
+    - name: Stat xclip binary
+      ansible.builtin.stat:
+        path: /usr/bin/xclip
+      register: xclip_binary
+
+    - name: Assert xclip binary is executable
+      ansible.builtin.assert:
+        that:
+          - xclip_binary.stat.executable
