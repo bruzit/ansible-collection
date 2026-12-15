@@ -1,0 +1,6 @@
+---
+- name: Install sshpass
+  become: true
+  ansible.builtin.apt:
+    name: sshpass
+    state: present
