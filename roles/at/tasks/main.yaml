@@ -1,0 +1,6 @@
+---
+- name: Install at
+  become: true
+  ansible.builtin.apt:
+    name: at
+    state: present

@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert at is installed
+      ansible.builtin.assert:
+        that:
+          - "'at' in ansible_facts['packages']"
+
+    - name: Stat at binary
+      ansible.builtin.stat:
+        path: /usr/bin/at
+      register: at_binary
+
+    - name: Assert at binary is executable
+      ansible.builtin.assert:
+        that:
+          - at_binary.stat.executable
