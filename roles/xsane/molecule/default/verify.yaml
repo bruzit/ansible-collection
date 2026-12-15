@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Assert XSane is installed
+      ansible.builtin.assert:
+        that:
+          - "'xsane' in ansible_facts['packages']"
+
+    - name: Stat XSane binary
+      ansible.builtin.stat:
+        path: /usr/bin/xsane
+      register: xsane_binary
+
+    - name: Assert XSane binary is executable
+      ansible.builtin.assert:
+        that:
+          - xsane_binary.stat.executable

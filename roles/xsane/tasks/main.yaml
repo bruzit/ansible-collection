@@ -1,0 +1,6 @@
+---
+- name: Install XSane
+  become: true
+  ansible.builtin.apt:
+    name: xsane
+    state: present
