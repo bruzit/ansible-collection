@@ -8,4 +8,4 @@ argument_specs:
         default: ""
         description:
           - Node.js major from the NodeSource apt repository, e.g. C("24"); its C(nodejs) package bundles npm.
-          - Empty installs C(nodejs) and C(npm) from the Ubuntu archive.
+          - Empty installs C(nodejs) and C(npm) from the Ubuntu archive; the role fails when that Node.js is end-of-life.

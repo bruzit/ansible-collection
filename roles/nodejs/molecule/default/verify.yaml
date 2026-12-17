@@ -2,7 +2,6 @@
 - name: Verify
   hosts: all
   become: true
-  gather_facts: false
 
   tasks:
     - name: Gather package facts
@@ -39,3 +38,23 @@
           - "'npm' not in ansible_facts.packages"
           - "'nodesource' in ansible_facts.packages.nodejs[0].version"
       when: nodejs_major is defined
+
+    - name: Reject the end-of-life archive Node.js
+      when: nodejs_major is defined
+      block:
+        - name: Apply the role without nodejs_major
+          ansible.builtin.include_role:
+            name: nodejs
+          vars:
+            nodejs_major: ""
+
+        - name: Fail as the role accepted an end-of-life Node.js
+          ansible.builtin.fail:
+            msg: the role accepted an end-of-life Node.js
+
+      rescue:
+        - name: Assert the failure asks for nodejs_major
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_task.name == 'Assert the Ubuntu archive Node.js is not end-of-life'
+              - "'set nodejs_major' in ansible_failed_result.msg"

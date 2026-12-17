@@ -1,4 +1,14 @@
 ---
+- name: Assert the Ubuntu archive Node.js is not end-of-life
+  ansible.builtin.assert:
+    that: nodejs_archive_eol_dates[ansible_facts['distribution_version']] | default('') > now(utc=true, fmt='%Y-%m-%d')
+    fail_msg: >-
+      Ubuntu {{ ansible_facts['distribution_version'] }} archive Node.js end-of-life:
+      {{ nodejs_archive_eol_dates[ansible_facts['distribution_version']] | default('unknown') }};
+      set nodejs_major to a supported major to install it from NodeSource
+    quiet: true
+  when: nodejs_major | length == 0
+
 - name: Install Node.js and npm from the Ubuntu archive
   become: true
   ansible.builtin.apt:
