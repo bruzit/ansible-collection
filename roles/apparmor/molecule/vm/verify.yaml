@@ -1,0 +1,23 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read the AppArmor service
+      ansible.builtin.systemd_service:
+        name: apparmor
+      register: apparmor_service
+
+    - name: Read the loaded profiles
+      ansible.builtin.slurp:
+        src: /sys/kernel/security/apparmor/profiles
+      register: apparmor_profiles
+
+    - name: Assert profiles are loaded and enforcing
+      ansible.builtin.assert:
+        that:
+          - apparmor_service.status.ActiveState == 'active'
+          - apparmor_service.status.UnitFileState == 'enabled'
+          - apparmor_profiles.content | b64decode is search('\(enforce\)')

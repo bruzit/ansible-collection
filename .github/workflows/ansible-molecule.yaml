@@ -36,6 +36,7 @@ jobs:
             [{"role": "argocd", "scenario": "vm"}, {"role": "grub", "scenario": "vm"}, {"role": "k3s", "scenario": "vm"},
             {"role": "coredump", "scenario": "vm"},
             {"role": "sysctl", "scenario": "vm"},
+            {"role": "apparmor", "scenario": "vm"},
             {"role": "nftables", "scenario": "vm"},
             {"role": "snap", "scenario": "vm"}, {"role": "system", "scenario": "reboot"}, {"role": "tmp", "scenario": "vm"}]
         run: |
