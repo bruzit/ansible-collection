@@ -164,7 +164,7 @@ Roles that behave differently depending on the target environment; unlisted role
 
 - Ubuntu release: the vendor apt suite is the release codename, so a new release waits for the vendor repository.
 - systemd running: `/run/systemd/system` exists; it's absent in containers, and on WSL with the `wsl` role unless `wsl_systemd`. `users` checks the `service_mgr` fact instead.
-- nftables: `nftables_enabled` defaults to false on WSL (`microsoft` in the kernel release or `/proc/sys/fs/binfmt_misc/WSLInterop`). `false` skips the role and the drop-ins its consumers add via `tasks_from: rules`. `nftables_mode`: `audit` logs and accepts, `enforce` logs and drops, `quiet` drops.
+- nftables: `nftables_enabled` defaults to false on WSL (`microsoft` in the kernel release or `/proc/sys/fs/binfmt_misc/WSLInterop`). `false` skips the role and the drop-ins its consumers add via `tasks_from: rules`. `nftables_mode`: `audit` logs and accepts, `enforce` logs and drops, `quiet` drops. Roll out per host: `audit` first, then `enforce` or `quiet` once the log is clean; inbound broadcast and multicast are dropped without a log entry. Log entries (`bruzit-drop-*`) go to the kernel log (`journalctl -k`). Docker container traffic, published ports included, is not filtered by this table: the `docker` role accepts everything forwarded from or to `docker0` and `br-*`.
 - Roles using `apt_source`, `bash_completion` or `github_binary` inherit their check mode and architecture behaviour.
 
 ## Requirements
