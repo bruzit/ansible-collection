@@ -9,3 +9,4 @@ argument_specs:
         description:
           - Kubernetes minor to track, e.g. C("1.36"), to match a cluster.
           - Empty resolves the latest stable release from C(https://dl.k8s.io/release/stable.txt).
+          - Lowering it downgrades the installed kubectl to the newest patch of that minor.

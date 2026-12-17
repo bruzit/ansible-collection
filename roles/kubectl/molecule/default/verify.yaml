@@ -24,6 +24,21 @@
         that:
           - "'Client Version' in kubectl_version.stdout"
 
+    - name: Read the Kubernetes apt source
+      ansible.builtin.slurp:
+        src: /etc/apt/sources.list.d/kubernetes.sources
+      register: kubectl_source
+
+    - name: Assert kubectl follows the requested minor
+      ansible.builtin.assert:
+        that:
+          - kubectl_source_minor == kubectl_minor | default(kubectl_source_minor)
+          - kubectl_source_minor != '1.36'
+          - ansible_facts.packages.kubectl[0].version.startswith(kubectl_source_minor ~ '.')
+          - "'Client Version: v' ~ kubectl_source_minor ~ '.' in kubectl_version.stdout"
+      vars:
+        kubectl_source_minor: "{{ kubectl_source.content | b64decode | regex_search('stable:/v([0-9]+\\.[0-9]+)/', '\\1') | first }}"
+
     - name: Check apt source file exists
       ansible.builtin.command: grep -rl pkgs.k8s.io /etc/apt/sources.list.d/
       register: kubectl_apt_source

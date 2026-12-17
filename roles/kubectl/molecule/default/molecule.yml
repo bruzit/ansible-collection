@@ -1,1 +1,26 @@
 ---
+provisioner:
+  playbooks:
+    prepare: prepare.yaml
+  inventory:
+    host_vars:
+      ubuntu-22:
+        kubectl_minor: "1.35"
+
+scenario:
+  # First check runs before the minor changes, covering the install skipped in check mode.
+  test_sequence:
+    - dependency
+    - cleanup
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - check
+    - converge
+    - idempotence
+    - check
+    - side_effect
+    - verify
+    - cleanup
+    - destroy
