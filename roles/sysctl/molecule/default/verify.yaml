@@ -1,0 +1,21 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read the drop-in
+      ansible.builtin.slurp:
+        src: /etc/sysctl.d/60-bruzit.conf
+      register: sysctl_file
+
+    - name: Assert settings are merged, null and unknown keys left out
+      vars:
+        sysctl_lines: "{{ (sysctl_file.content | b64decode).splitlines() }}"
+      ansible.builtin.assert:
+        that:
+          - "'fs.protected_hardlinks=1' in sysctl_lines"
+          - "'fs.suid_dumpable=2' in sysctl_lines"
+          - "'kernel.core_pattern=|/bin/false' in sysctl_lines"
+          - sysctl_lines | select('match', '(fs\.protected_symlinks|kernel\.foo)=') | length == 0

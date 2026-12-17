@@ -1,0 +1,45 @@
+---
+- name: List the kernel settings of the host
+  become: true
+  ansible.builtin.command: sysctl --all --names
+  register: sysctl_names
+  changed_when: false
+  check_mode: false
+
+- name: Detect running systemd
+  ansible.builtin.stat:
+    path: /run/systemd/system
+  register: sysctl_systemd
+
+- name: Set the kernel settings
+  vars:
+    sysctl_present: >-
+      {{ sysctl_hardening | combine(sysctl_settings) | dict2items
+      | rejectattr('value', 'none') | selectattr('key', 'in', sysctl_names.stdout_lines) }}
+  block:
+    # 60: after the packaged 10- to 55- files, before 60-wireguard.conf
+    - name: Configure the kernel settings
+      become: true
+      ansible.builtin.copy:
+        content: |
+          {% for setting in sysctl_present %}
+          {{ setting.key }}={{ setting.value }}
+          {% endfor %}
+        dest: /etc/sysctl.d/60-bruzit.conf
+        owner: root
+        group: root
+        mode: "0644"
+
+    # Containers mount /proc/sys read-only
+    - name: Apply the kernel settings
+      become: true
+      ansible.posix.sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.value }}"
+        sysctl_file: /etc/sysctl.d/60-bruzit.conf
+        sysctl_set: true
+        reload: false
+      loop: "{{ sysctl_present }}"
+      loop_control:
+        label: "{{ item.key }}={{ item.value }}"
+      when: sysctl_systemd.stat.exists
