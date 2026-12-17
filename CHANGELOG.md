@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.105.0](https://github.com/bruzit/ansible-collection/compare/v0.104.0...v0.105.0) (2026-12-17)
+
+### ⚠ BREAKING CHANGES
+
+* **nodejs:** fail on an end-of-life archive Node.js
+
+### Features
+
+* **nodejs:** fail on an end-of-life archive Node.js ([90dac41](https://github.com/bruzit/ansible-collection/commit/90dac415482d113e3e237a15f53fa1bb1fd94936))
+
 ## [0.104.0](https://github.com/bruzit/ansible-collection/compare/v0.103.1...v0.104.0) (2026-12-17)
 
 ### Features
