@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.104.0](https://github.com/bruzit/ansible-collection/compare/v0.103.1...v0.104.0) (2026-12-17)
+
+### Features
+
+* **apparmor:** add role enabling apparmor ([a76a0ba](https://github.com/bruzit/ansible-collection/commit/a76a0ba1167600ebe857ad4fb1d2027a88eff14f))
+* **coredump:** add role turning core dumps off ([120d2d4](https://github.com/bruzit/ansible-collection/commit/120d2d489e78fbe6a527d416e8d026247befb4e8))
+* **sysctl:** add role setting kernel settings ([226b8a2](https://github.com/bruzit/ansible-collection/commit/226b8a20481b411615716e5c6f6cf19adf8dff85))
+
 ## [0.103.1](https://github.com/bruzit/ansible-collection/compare/v0.103.0...v0.103.1) (2026-12-17)
 
 ### Bug Fixes
