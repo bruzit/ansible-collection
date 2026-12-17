@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.107.0](https://github.com/bruzit/ansible-collection/compare/v0.106.0...v0.107.0) (2026-12-17)
+
+### Features
+
+* **darktable:** add role installing darktable from the ubuntu archive ([722af34](https://github.com/bruzit/ansible-collection/commit/722af34016426e9cbeee699c3291eeb0adbb5e67))
+
 ## [0.106.0](https://github.com/bruzit/ansible-collection/compare/v0.105.0...v0.106.0) (2026-12-17)
 
 ### Features
