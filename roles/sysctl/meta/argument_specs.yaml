@@ -1,0 +1,11 @@
+---
+argument_specs:
+  main:
+    short_description: Kernel settings in one /etc/sysctl.d drop-in, applied live.
+    options:
+      sysctl_settings:
+        type: dict
+        default: {}
+        description:
+          - Literal sysctl keys and their values, no globs, merged over the hardening set in C(vars/main.yaml); keys absent on the host are skipped.
+          - A null value drops the key from the file; its live value stays until a reboot.

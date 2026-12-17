@@ -1,0 +1,41 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read the settings applied live
+      ansible.builtin.command: sysctl --all
+      register: sysctl_live
+      changed_when: false
+
+    - name: Reboot
+      ansible.builtin.reboot:
+
+    - name: Read the settings applied at boot
+      ansible.builtin.command: sysctl --all
+      register: sysctl_boot
+      changed_when: false
+
+    # The last three are Ubuntu defaults the role relies on and does not write
+    - name: Assert the settings live and after a reboot
+      ansible.builtin.assert:
+        that:
+          - sysctl_expected | difference(item.stdout_lines) == []
+          - "'kernel.apparmor_restrict_unprivileged_unconfined = 0' not in item.stdout_lines"
+      loop:
+        - "{{ sysctl_live }}"
+        - "{{ sysctl_boot }}"
+      loop_control:
+        label: "{{ item.end }}"
+      vars:
+        sysctl_expected:
+          - fs.protected_hardlinks = 1
+          - fs.protected_symlinks = 1
+          - fs.suid_dumpable = 0
+          - kernel.core_pattern = |/bin/false
+          - kernel.dmesg_restrict = 1
+          - kernel.kptr_restrict = 1
+          - kernel.randomize_va_space = 2
+          - kernel.yama.ptrace_scope = 1

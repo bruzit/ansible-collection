@@ -1,0 +1,9 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+
+  roles:
+    # Otherwise apport sets fs.suid_dumpable=2 at boot
+    - role: bruzit.ansible.coredump
+    - role: sysctl
