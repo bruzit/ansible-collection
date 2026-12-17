@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.108.0](https://github.com/bruzit/ansible-collection/compare/v0.107.0...v0.108.0) (2026-12-17)
+
+### Features
+
+* **gimp:** add role installing gimp from the ubuntu archive ([5054785](https://github.com/bruzit/ansible-collection/commit/50547854302d3d7dc35dcba13a374cd390690164))
+
 ## [0.107.0](https://github.com/bruzit/ansible-collection/compare/v0.106.0...v0.107.0) (2026-12-17)
 
 ### Features
