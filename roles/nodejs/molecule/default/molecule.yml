@@ -1,9 +1,14 @@
 ---
 provisioner:
+  # Keeps the archive install on ubuntu-26 tested after its Node.js 22 is end-of-life (2027-04-30).
+  options:
+    extra-vars: '{"nodejs_archive_eol_dates": {"26.04": "9999-12-31"}}'
   inventory:
     host_vars:
       ubuntu-22:
         nodejs_major: "24"
+      ubuntu-24:
+        nodejs_major: "26"
 
 scenario:
   # First check runs on a fresh host, covering the NodeSource repository in check mode.
