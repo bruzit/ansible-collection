@@ -1,0 +1,35 @@
+---
+- name: Install AppArmor
+  become: true
+  ansible.builtin.apt:
+    name:
+      - apparmor
+      - apparmor-utils
+    state: present
+
+- name: Detect running systemd
+  ansible.builtin.stat:
+    path: /run/systemd/system
+  register: apparmor_systemd
+
+- name: Enable AppArmor
+  when: apparmor_systemd.stat.exists
+  become: true
+  block:
+    - name: Read the kernel state of AppArmor
+      ansible.builtin.slurp:
+        src: /sys/module/apparmor/parameters/enabled
+      register: apparmor_kernel
+
+    - name: Assert the kernel runs AppArmor
+      ansible.builtin.assert:
+        that: apparmor_kernel.content | b64decode | trim == 'Y'
+        fail_msg: AppArmor is off in the kernel; remove apparmor=0 from the kernel command line and reboot
+        quiet: true
+
+    # Profile modes stay as packaged: aa-enforce also strips flags=(unconfined), leaving browsers, Flatpak and Steam only userns
+    - name: Enable and start apparmor.service
+      ansible.builtin.systemd_service:
+        name: apparmor
+        enabled: true
+        state: started
