@@ -8,6 +8,8 @@
 
 Ansible collection of Molecule-tested roles that provision and maintain Kubuntu desktops and Ubuntu servers.
 
+Maturity: `v0`, best-effort support.
+
 ## Features
 
 ### Roles
