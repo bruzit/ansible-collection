@@ -1,0 +1,31 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Reboot, which starts apport unless masked
+      become: true
+      ansible.builtin.reboot:
+
+    - name: Read the apport unit state
+      ansible.builtin.systemd_service:
+        name: apport.service
+      register: coredump_unit
+
+    - name: Read the core dump settings
+      ansible.builtin.command: sysctl --values kernel.core_pattern fs.suid_dumpable
+      register: coredump_sysctl
+      changed_when: false
+
+    - name: Read the hard core file size limit of a login session
+      ansible.builtin.command: sh -c 'ulimit -Hc'
+      register: coredump_limit
+      changed_when: false
+
+    - name: Assert no core dump handler runs
+      ansible.builtin.assert:
+        that:
+          - coredump_unit.status.UnitFileState == 'masked'
+          - coredump_sysctl.stdout_lines == ['core', '0']
+          - coredump_limit.stdout == '0'
