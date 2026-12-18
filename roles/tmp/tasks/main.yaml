@@ -7,6 +7,23 @@
     fstype: tmpfs
     opts: mode=1777,strictatime,nosuid,nodev{{ ',noexec' if tmp_noexec else '' }},size={{ tmp_size }},nr_inodes={{ tmp_nr_inodes }}
     state: present
+  notify: Remount /tmp
+
+# systemd mounts /dev/shm itself; systemd-remount-fs applies these options at boot
+- name: Set the /dev/shm mount options
+  become: true
+  ansible.posix.mount:
+    path: /dev/shm
+    src: tmpfs
+    fstype: tmpfs
+    opts: mode=1777,strictatime,nosuid,nodev{{ ',noexec' if tmp_dev_shm_noexec else '' }}
+    state: present
+  notify: Remount /dev/shm
+
+- name: Detect running systemd
+  ansible.builtin.stat:
+    path: /run/systemd/system
+  register: tmp_systemd
 
 # Not mounted live: mounting over the live /tmp hides sockets of running sessions
 - name: Read the /tmp file system type

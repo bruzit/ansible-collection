@@ -10,7 +10,13 @@
       register: tmp_fstab
       changed_when: false
 
+    - name: Read the /dev/shm fstab entry
+      ansible.builtin.command: findmnt --fstab --noheadings --output SOURCE,FSTYPE,OPTIONS /dev/shm
+      register: tmp_dev_shm_fstab
+      changed_when: false
+
     - name: Assert the mount options
       ansible.builtin.assert:
         that:
-          - tmp_fstab.stdout is match('tmpfs\s+tmpfs\s+mode=1777,strictatime,nosuid,nodev,size=25%,nr_inodes=1m$')
+          - tmp_fstab.stdout is match('tmpfs\s+tmpfs\s+mode=1777,strictatime,nosuid,nodev,noexec,size=25%,nr_inodes=1m$')
+          - tmp_dev_shm_fstab.stdout is match('tmpfs\s+tmpfs\s+mode=1777,strictatime,nosuid,nodev,noexec$')
