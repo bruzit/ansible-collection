@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.111.0](https://github.com/bruzit/ansible-collection/compare/v0.110.0...v0.111.0) (2026-12-18)
+
+### Features
+
+* **kernel_modules:** disable uncommon network protocols ([290ad4a](https://github.com/bruzit/ansible-collection/commit/290ad4a0b54448668db50f263d2a86ef0bd7a978))
+* **sysctl:** harden the network settings ([8fc262a](https://github.com/bruzit/ansible-collection/commit/8fc262a3c9daee1f8c09ea5c192f688fc4c786c5))
+
 ## [0.110.0](https://github.com/bruzit/ansible-collection/compare/v0.109.0...v0.110.0) (2026-12-18)
 
 ### ⚠ BREAKING CHANGES
