@@ -6,7 +6,7 @@ argument_specs:
       kernel_modules_disabled:
         type: list
         elements: str
-        default: [cramfs, freevxfs, hfs, hfsplus, jffs2, udf]
+        default: [cramfs, freevxfs, hfs, hfsplus, jffs2, udf, atm, can, dccp, rds, sctp, tipc]
         description: >-
           Modules that C(modprobe) and the kernel's autoload refuse to load. A module already loaded stays until a
           reboot; one built into the kernel isn't affected.
