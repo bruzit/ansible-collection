@@ -1,0 +1,10 @@
+---
+# CIS Ubuntu 24.04 v2.0.0 1.1.1.1-1.1.1.5 (Level 1), 1.1.1.8 (Level 2)
+kernel_modules_disabled:
+  - cramfs
+  - freevxfs
+  - hfs
+  - hfsplus
+  - jffs2
+  - udf
+kernel_modules_allowed: []

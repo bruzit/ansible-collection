@@ -1,0 +1,17 @@
+---
+argument_specs:
+  main:
+    short_description: Disable kernel modules via /etc/modprobe.d.
+    options:
+      kernel_modules_disabled:
+        type: list
+        elements: str
+        default: [cramfs, freevxfs, hfs, hfsplus, jffs2, udf]
+        description: >-
+          Modules that C(modprobe) and the kernel's autoload refuse to load. A module already loaded stays until a
+          reboot; one built into the kernel isn't affected.
+      kernel_modules_allowed:
+        type: list
+        elements: str
+        default: []
+        description: Opt-out, modules left out of O(kernel_modules_disabled).

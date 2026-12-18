@@ -1,0 +1,28 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Install modprobe
+      ansible.builtin.apt:
+        name: kmod
+        state: present
+
+    - name: Read the effective modprobe configuration
+      ansible.builtin.command: modprobe --showconfig
+      register: kernel_modules_config
+      changed_when: false
+
+    - name: Assert the modules are disabled
+      ansible.builtin.assert:
+        that:
+          - "'install ' ~ item ~ ' /bin/false' in kernel_modules_config.stdout_lines"
+          - "'blacklist ' ~ item in kernel_modules_config.stdout_lines"
+      loop: [cramfs, freevxfs, hfs, hfsplus, jffs2]
+
+    - name: Assert the allowed module is not disabled
+      ansible.builtin.assert:
+        that:
+          - kernel_modules_config.stdout is not search('(install|blacklist) udf')
