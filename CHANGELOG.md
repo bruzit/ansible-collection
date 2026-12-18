@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.109.0](https://github.com/bruzit/ansible-collection/compare/v0.108.0...v0.109.0) (2026-12-18)
+
+### Features
+
+* **rawtherapee:** add role installing rawtherapee from the ubuntu archive ([e1231e1](https://github.com/bruzit/ansible-collection/commit/e1231e1c97991dbc50e933513746405c264a2b51))
+
 ## [0.108.0](https://github.com/bruzit/ansible-collection/compare/v0.107.0...v0.108.0) (2026-12-17)
 
 ### Features
