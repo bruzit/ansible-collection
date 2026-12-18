@@ -7,5 +7,5 @@ argument_specs:
         type: dict
         default: {}
         description:
-          - Literal sysctl keys and their values, no globs, merged over the hardening set in C(vars/main.yaml); keys absent on the host are skipped.
+          - Sysctl keys or globs and their values, merged over the hardening set in C(vars/main.yaml); keys absent on the host are skipped.
           - A null value drops the key from the file; its live value stays until a reboot.

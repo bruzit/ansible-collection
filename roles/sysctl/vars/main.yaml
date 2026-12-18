@@ -7,3 +7,21 @@ sysctl_hardening:
   # Limits don't stop dumps: root and services are not under pam_limits, containerd and k3s set LimitCORE=infinity
   kernel.core_pattern: "|/bin/false"
   kernel.dmesg_restrict: 1
+  # CIS 3.3. No forwarding key: wireguard, Docker and k3s turn it on, a 0 here would cut their traffic
+  # Globs: an interface present before systemd-sysctl keeps its own 1, and the kernel ORs it with all
+  net.ipv4.conf.*.accept_redirects: 0
+  net.ipv4.conf.*.accept_source_route: 0
+  net.ipv4.conf.*.secure_redirects: 0
+  net.ipv4.conf.*.send_redirects: 0
+  net.ipv4.conf.all.accept_redirects: 0
+  net.ipv4.conf.all.accept_source_route: 0
+  net.ipv4.conf.all.secure_redirects: 0
+  net.ipv4.conf.all.send_redirects: 0
+  net.ipv4.conf.default.accept_redirects: 0
+  net.ipv4.conf.default.accept_source_route: 0
+  net.ipv4.conf.default.secure_redirects: 0
+  net.ipv4.conf.default.send_redirects: 0
+  net.ipv6.conf.all.accept_redirects: 0
+  net.ipv6.conf.default.accept_redirects: 0
+  net.ipv6.conf.*.accept_redirects: 0
+  net.ipv6.conf.*.accept_source_route: 0

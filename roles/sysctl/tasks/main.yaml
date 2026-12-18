@@ -13,16 +13,21 @@
 
 - name: Set the kernel settings
   vars:
-    sysctl_present: >-
-      {{ sysctl_hardening | combine(sysctl_settings) | dict2items
-      | rejectattr('value', 'none') | selectattr('key', 'in', sysctl_names.stdout_lines) }}
+    sysctl_wanted: "{{ sysctl_hardening | combine(sysctl_settings) | dict2items | rejectattr('value', 'none') }}"
+    sysctl_present: "{{ sysctl_wanted | selectattr('key', 'in', sysctl_names.stdout_lines) }}"
+    sysctl_globs: "{{ sysctl_wanted | selectattr('key', 'search', '\\*') }}"
+    # In the format of sysctl output
+    sysctl_interfaces: >-
+      {% set lines = [] %}{% for glob in sysctl_globs %}{% for name in sysctl_names.stdout_lines
+      | select('match', (glob.key | regex_escape | replace('\\*', '[^.]+')) ~ '$') %}{% set _ = lines.append(name ~ ' = ' ~ glob.value)
+      %}{% endfor %}{% endfor %}{{ lines }}
   block:
     # 60: after the packaged 10- to 55- files, before 60-wireguard.conf
     - name: Configure the kernel settings
       become: true
       ansible.builtin.copy:
         content: |
-          {% for setting in sysctl_present %}
+          {% for setting in sysctl_present + sysctl_globs %}
           {{ setting.key }}={{ setting.value }}
           {% endfor %}
         dest: /etc/sysctl.d/60-bruzit.conf
@@ -43,3 +48,22 @@
       loop_control:
         label: "{{ item.key }}={{ item.value }}"
       when: sysctl_systemd.stat.exists
+
+    # Interfaces may vanish between the reads
+    - name: Read the kernel settings of every interface
+      become: true
+      ansible.builtin.command:
+        argv: "{{ ['sysctl', '--ignore'] + sysctl_interfaces | map('regex_replace', ' = .*', '') }}"
+      register: sysctl_interfaces_live
+      changed_when: false
+      check_mode: false
+      when: sysctl_systemd.stat.exists and sysctl_interfaces | length > 0
+
+    - name: Apply the kernel settings to every interface
+      become: true
+      ansible.builtin.command:
+        argv: "{{ ['sysctl', '--ignore', '--write'] + sysctl_drift | map('replace', ' = ', '=') }}"
+      vars:
+        sysctl_drift: "{{ sysctl_interfaces | difference(sysctl_interfaces_live.stdout_lines | default([])) }}"
+      changed_when: true
+      when: sysctl_systemd.stat.exists and sysctl_drift | length > 0
