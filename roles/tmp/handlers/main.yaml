@@ -1,0 +1,17 @@
+---
+# mount takes the options not given here from /etc/fstab; containers may not remount
+- name: Remount /tmp
+  become: true
+  ansible.posix.mount:
+    path: /tmp
+    opts: "{{ tmp_noexec | ternary('noexec', 'exec') }}"
+    state: remounted
+  when: tmp_systemd.stat.exists and tmp_fstype.stdout == 'tmpfs'
+
+- name: Remount /dev/shm
+  become: true
+  ansible.posix.mount:
+    path: /dev/shm
+    opts: "{{ tmp_dev_shm_noexec | ternary('noexec', 'exec') }}"
+    state: remounted
+  when: tmp_systemd.stat.exists

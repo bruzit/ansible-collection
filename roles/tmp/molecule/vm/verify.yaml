@@ -10,6 +10,19 @@
         path: /run/reboot-required
       register: tmp_reboot_required
 
+    - name: Read the live mounts
+      ansible.builtin.command: findmnt --noheadings --output FSTYPE,OPTIONS --target {{ item }}
+      loop: [/tmp, /dev/shm]
+      register: tmp_live
+      changed_when: false
+
+    # /tmp is tmpfs before the reboot only where Ubuntu enables tmp.mount
+    - name: Assert the live remounts
+      ansible.builtin.assert:
+        that:
+          - item.stdout is not match('tmpfs') or item.stdout is search('noexec')
+      loop: "{{ tmp_live.results }}"
+
     - name: Reboot to mount tmpfs
       ansible.builtin.reboot:
 
@@ -18,10 +31,23 @@
       register: tmp_mount
       changed_when: false
 
-    - name: Assert tmpfs with nosuid and nodev
+    - name: Read the /dev/shm mount options after the reboot
+      ansible.builtin.command: findmnt --noheadings --output OPTIONS --target /dev/shm
+      register: tmp_dev_shm_boot
+      changed_when: false
+
+    - name: Assert tmpfs with nosuid, nodev and noexec
       ansible.builtin.assert:
         that:
           - tmp_reboot_required.stat.exists or tmp_mount.stdout is match('tmpfs')
           - tmp_mount.stdout is match('tmpfs\s')
           - tmp_mount.stdout is search('nosuid')
           - tmp_mount.stdout is search('nodev')
+          - tmp_mount.stdout is search('noexec')
+
+    - name: Assert /dev/shm with nosuid, nodev and noexec
+      ansible.builtin.assert:
+        that:
+          - tmp_dev_shm_boot.stdout is search('nosuid')
+          - tmp_dev_shm_boot.stdout is search('nodev')
+          - tmp_dev_shm_boot.stdout is search('noexec')

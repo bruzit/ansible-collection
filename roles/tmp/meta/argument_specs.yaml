@@ -1,7 +1,7 @@
 ---
 argument_specs:
   main:
-    short_description: /tmp as tmpfs via /etc/fstab, effective after a reboot.
+    short_description: /tmp as tmpfs and /dev/shm mount options via /etc/fstab.
     options:
       tmp_size:
         type: str
@@ -13,5 +13,11 @@ argument_specs:
         description: Maximum number of inodes.
       tmp_noexec:
         type: bool
-        default: false
-        description: Mount with C(noexec); breaks installers that run from /tmp.
+        default: true
+        description: >-
+          Mount /tmp with C(noexec). Set false where programs run from /tmp, e.g. C(go test), Claude Code or
+          C(do-release-upgrade).
+      tmp_dev_shm_noexec:
+        type: bool
+        default: true
+        description: Mount /dev/shm with C(noexec); C(nosuid) and C(nodev) are always set.
