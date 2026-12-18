@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.110.0](https://github.com/bruzit/ansible-collection/compare/v0.109.0...v0.110.0) (2026-12-18)
+
+### ⚠ BREAKING CHANGES
+
+* **tmp:** mount /tmp and /dev/shm noexec by default
+
+### Features
+
+* **kernel_modules:** add role ([87e4a3c](https://github.com/bruzit/ansible-collection/commit/87e4a3c9c250dde21b7af1f4d080ffcf715acfbc))
+* **tmp:** mount /tmp and /dev/shm noexec by default ([bb11d80](https://github.com/bruzit/ansible-collection/commit/bb11d801f55d4a33144c6630a2782e3b2bd9374d))
+
 ## [0.109.0](https://github.com/bruzit/ansible-collection/compare/v0.108.0...v0.109.0) (2026-12-18)
 
 ### Features
