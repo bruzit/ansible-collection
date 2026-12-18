@@ -1,0 +1,21 @@
+---
+# Absent from images without kmod
+- name: Create the modprobe.d directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/modprobe.d
+    state: directory
+    mode: "0755"
+
+# blacklist stops only loading by alias, install stops modprobe by name too
+- name: Disable kernel modules
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/bruzit-kernel-modules.conf
+    content: |
+      # CIS 1.1.1
+      {% for module in kernel_modules_disabled | reject('in', kernel_modules_allowed) %}
+      install {{ module }} /bin/false
+      blacklist {{ module }}
+      {% endfor %}
+    mode: "0644"
