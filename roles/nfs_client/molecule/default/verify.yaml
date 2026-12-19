@@ -3,6 +3,8 @@
   hosts: all
   become: true
   gather_facts: false
+  vars:
+    nfs_client_opts: nofail,_netdev,x-systemd\.automount,x-systemd\.mount-timeout=10s,x-systemd\.idle-timeout=10min
 
   tasks:
     - name: Read the NFS fstab entries
@@ -14,8 +16,8 @@
       ansible.builtin.assert:
         that:
           - nfs_client_fstab.stdout_lines | length == 2
-          - nfs_client_fstab.stdout_lines[0] is match('foo\.example:/foo\s+/mnt/foo\s+nfs\s+ro,soft,timeo=100,retrans=2,nofail,_netdev,x-systemd.automount$')
-          - nfs_client_fstab.stdout_lines[1] is match('bar\.example:/bar\s+/mnt/foo-bar\s+nfs\s+rw,hard,nofail,_netdev,x-systemd.automount$')
+          - nfs_client_fstab.stdout_lines[0] is match('foo\.example:/foo\s+/mnt/foo\s+nfs\s+ro,soft,timeo=100,retrans=2,' ~ nfs_client_opts ~ '$')
+          - nfs_client_fstab.stdout_lines[1] is match('bar\.example:/bar\s+/mnt/foo-bar\s+nfs\s+rw,hard,' ~ nfs_client_opts ~ '$')
 
     - name: Read the NFS mount unit drop-ins
       ansible.builtin.slurp:
