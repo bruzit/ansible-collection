@@ -7,7 +7,9 @@ argument_specs:
         type: list
         elements: dict
         default: []
-        description: NFS exports mounted on first access; a missing server never blocks boot.
+        description: >-
+          NFS exports mounted on first access; a missing server never blocks boot, an access to it fails after 10 s;
+          idle mounts are unmounted after 10 min.
         options:
           src:
             type: str
