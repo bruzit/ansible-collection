@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.111.1](https://github.com/bruzit/ansible-collection/compare/v0.111.0...v0.111.1) (2026-12-19)
+
+### Bug Fixes
+
+* **nfs_client:** time out nfs mounts and unmount idle ones ([ea80f90](https://github.com/bruzit/ansible-collection/commit/ea80f90305645fbd1a2a1af1cc0a961bc2e094f6))
+
 ## [0.111.0](https://github.com/bruzit/ansible-collection/compare/v0.110.0...v0.111.0) (2026-12-18)
 
 ### Features
