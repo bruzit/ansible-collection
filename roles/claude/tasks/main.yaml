@@ -50,6 +50,14 @@
     name: wl-clipboard
     state: present
 
+- name: Install Claude Code sandbox dependencies
+  become: true
+  ansible.builtin.apt:
+    name:
+      - bubblewrap
+      - socat
+    state: present
+
 - name: Install Claude Code voice dependencies
   when: claude_voice
   become: true
