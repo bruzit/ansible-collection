@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.112.0](https://github.com/bruzit/ansible-collection/compare/v0.111.1...v0.112.0) (2026-12-21)
+
+### Features
+
+* **claude:** install sandbox dependencies ([030a25c](https://github.com/bruzit/ansible-collection/commit/030a25c7067320812777301b3e53235435c73540))
+
 ## [0.111.1](https://github.com/bruzit/ansible-collection/compare/v0.111.0...v0.111.1) (2026-12-19)
 
 ### Bug Fixes

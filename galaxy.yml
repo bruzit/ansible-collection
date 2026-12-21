@@ -1,7 +1,7 @@
 ---
 namespace: bruzit
 name: ansible
-version: 0.111.1
+version: 0.112.0
 readme: README.md
 authors:
   - Martin Bružina
