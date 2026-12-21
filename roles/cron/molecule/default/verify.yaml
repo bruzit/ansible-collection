@@ -1,0 +1,44 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read owner and mode of the cron tables
+      ansible.builtin.shell: set -o pipefail && stat --format '%a %U:%G %F' /etc/crontab /etc/cron.*/ | sort -u
+      args:
+        executable: /bin/bash
+      register: cron_tables
+      changed_when: false
+
+    - name: Assert the cron tables are root-only
+      ansible.builtin.assert:
+        that:
+          - cron_tables.stdout_lines == ['600 root:root regular file', '700 root:root directory']
+
+    - name: Stat /etc/cron.allow
+      ansible.builtin.stat:
+        path: /etc/cron.allow
+      register: cron_allow_file
+
+    - name: Stat /etc/cron.deny
+      ansible.builtin.stat:
+        path: /etc/cron.deny
+      register: cron_deny_file
+
+    - name: Assert the allow list replaces the deny list
+      ansible.builtin.assert:
+        that:
+          - cron_allow_file.stat.mode == '0640'
+          - cron_allow_file.stat.pw_name == 'root'
+          - cron_allow_file.stat.gr_name == 'crontab'
+          - not cron_deny_file.stat.exists
+
+    # Prints "no crontab for <user>" when allowed, "not allowed" when denied
+    - name: Run crontab as root, a listed and an unlisted user
+      ansible.builtin.command: su --shell /bin/sh --command 'crontab -l' {{ item }}
+      loop: [root, backup, games]
+      register: cron_crontab
+      changed_when: false
+      failed_when: "(item == 'games') != ('not allowed' in cron_crontab.stderr)"
