@@ -8,5 +8,6 @@ table inet bruzit {
 
 	chain allow_out {
 		udp dport 5353 accept
+		udp sport 5353 accept
 	}
 }
