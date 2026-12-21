@@ -1,0 +1,13 @@
+---
+argument_specs:
+  main:
+    short_description: cron from the Ubuntu archive, root-only cron tables and a crontab allow list.
+    options:
+      cron_allow:
+        type: list
+        elements: str
+        default: []
+        description:
+          - Users allowed to have their crontab managed, with root the whole content of C(/etc/cron.allow).
+          - Existing crontabs of other users keep running, but C(crontab) can't list, edit or remove them, not even as
+            root with C(-u). The same applies to M(ansible.builtin.cron) with its C(user) option.
