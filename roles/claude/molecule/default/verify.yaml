@@ -12,6 +12,14 @@
       ansible.builtin.command: wl-paste --version
       changed_when: false
 
+    - name: Check bubblewrap is installed
+      ansible.builtin.command: bwrap --version
+      changed_when: false
+
+    - name: Check socat is installed
+      ansible.builtin.command: socat -V
+      changed_when: false
+
     - name: Check SoX has PulseAudio support
       ansible.builtin.shell: set -o pipefail && sox -h | grep -w pulseaudio
       args:
