@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up with rsnapshot daily
+
+[Timer]
+OnCalendar=*-*-* 05:30
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,20 @@
+#!/bin/bash
+# Runs the rsnapshot levels due today, compares the newest settled file of each backup point with its copy, writes the heartbeat
+set -euo pipefail
+
+conf=/etc/rsnapshot.conf
+textfile=/var/lib/prometheus/node-exporter
+root=$(awk -F'\t' '$1 == "snapshot_root" { print $2 }' "$conf")
+
+[ "$(date +%d)" != 01 ] || rsnapshot monthly
+[ "$(date +%u)" != 7 ] || rsnapshot weekly
+rsnapshot daily
+
+while IFS=$'\t' read -r _ src dest; do
+  newest=$(find "$src" -type f -mmin +10 -printf '%T@ %P\n' | sort -n | tail -n 1 | cut -d ' ' -f 2-)
+  [ -z "$newest" ] || cmp -- "$src$newest" "${root}daily.0/$dest$newest"
+done < <(awk -F'\t' '$1 == "backup"' "$conf")
+
+mkdir -p "$textfile"
+printf 'rsnapshot_last_success_timestamp_seconds %s\n' "$(date +%s)" >"$textfile/rsnapshot.prom.tmp"
+mv "$textfile/rsnapshot.prom.tmp" "$textfile/rsnapshot.prom"

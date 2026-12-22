@@ -1,0 +1,11 @@
+---
+provisioner:
+  playbooks:
+    prepare: prepare.yaml
+  inventory:
+    group_vars:
+      all:
+        rsnapshot_root: /srv/backup
+        rsnapshot_backups:
+          - src: /srv/data/
+            dest: data/

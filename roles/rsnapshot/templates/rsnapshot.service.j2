@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up with rsnapshot
+RequiresMountsFor={{ rsnapshot_root }}
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rsnapshot-run
+# A hard NFS mount blocks while the server is gone
+TimeoutStartSec=6h
+Nice=19
+IOSchedulingClass=idle

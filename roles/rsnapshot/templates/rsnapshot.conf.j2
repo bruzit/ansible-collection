@@ -1,0 +1,20 @@
+config_version	1.2
+snapshot_root	{{ rsnapshot_root.rstrip('/') }}/
+no_create_root	1
+cmd_cp	/usr/bin/cp
+cmd_rm	/usr/bin/rm
+cmd_rsync	/usr/bin/rsync
+cmd_logger	/usr/bin/logger
+retain	daily	7
+retain	weekly	4
+retain	monthly	12
+verbose	2
+loglevel	3
+lockfile	/run/rsnapshot.pid
+# No owners or groups: a squashing NFS root refuses chown
+rsync_short_args	-rlpt
+rsync_long_args	--delete --numeric-ids --delete-excluded
+link_dest	1
+{% for backup in rsnapshot_backups %}
+backup	{{ backup.src }}	{{ backup.dest }}
+{% endfor %}

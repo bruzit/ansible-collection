@@ -1,0 +1,32 @@
+---
+argument_specs:
+  main:
+    short_description: Daily hardlinked rsnapshot backups with a sample check and a heartbeat metric.
+    description:
+      - Writes C(/etc/rsnapshot.conf) - retain 7 daily, 4 weekly, 12 monthly, C(link_dest) - and runs
+        C(/usr/local/sbin/rsnapshot-run) by C(rsnapshot.timer) at 05:30, after the mount of O(rsnapshot_root).
+      - C(rsnapshot-run) runs C(monthly) on the 1st, C(weekly) on Sundays, then C(daily); compares the newest file
+        older than 10 minutes of each backup point with its copy in C(daily.0); then writes
+        C(rsnapshot_last_success_timestamp_seconds) to C(/var/lib/prometheus/node-exporter/rsnapshot.prom) for a
+        textfile collector, see C(bruzit.ansible.alloy).
+      - Copies modes and times, not owners or groups, so a root-squashing NFS root works; restore with
+        C(rsync -rlpt) as root.
+    options:
+      rsnapshot_root:
+        type: str
+        required: true
+        description: Snapshot root, an existing directory or mount point, e.g. C(/mnt/nas/backup); never created.
+      rsnapshot_backups:
+        type: list
+        elements: dict
+        required: true
+        description: Backup points, each copied to C(<rsnapshot_root>/<level>.<n>/<dest>).
+        options:
+          src:
+            type: str
+            required: true
+            description: Local directory with a trailing slash, e.g. C(/srv/data/).
+          dest:
+            type: str
+            required: true
+            description: Relative directory with a trailing slash, e.g. C(data/).
