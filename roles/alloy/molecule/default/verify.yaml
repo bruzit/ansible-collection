@@ -18,6 +18,11 @@
         - /etc/alloy/token
         - /etc/alloy/config.alloy
 
+    - name: Stat the textfile collector directory
+      ansible.builtin.stat:
+        path: /var/lib/prometheus/node-exporter
+      register: alloy_textfile
+
     - name: Read config.alloy
       ansible.builtin.slurp:
         src: /etc/alloy/config.alloy
@@ -43,3 +48,5 @@
           - alloy_config_text is not search('foo-token')
           - alloy_config_text is search('url = "https://prometheus.example.com/api/prom/push"')
           - alloy_config_text is search('url = "https://loki.example.com/loki/api/v1/push"')
+          - alloy_config_text is search('directory = "/var/lib/prometheus/node-exporter"')
+          - alloy_textfile.stat.isdir

@@ -36,6 +36,14 @@
         mode: "0640"
       no_log: true
 
+    - name: Create the textfile collector directory
+      ansible.builtin.file:
+        path: /var/lib/prometheus/node-exporter
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
     - name: Configure config.alloy
       ansible.builtin.template:
         src: config.alloy.j2
