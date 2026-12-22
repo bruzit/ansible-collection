@@ -1,0 +1,36 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Test the configuration
+      ansible.builtin.command: rsnapshot -c /etc/rsnapshot.conf configtest
+      changed_when: false
+
+    - name: Run a backup as the service does
+      ansible.builtin.command: /usr/local/sbin/rsnapshot-run
+      changed_when: true
+
+    - name: Verify the systemd units
+      ansible.builtin.command: systemd-analyze verify /etc/systemd/system/rsnapshot.service /etc/systemd/system/rsnapshot.timer
+      register: rsnapshot_verify
+      changed_when: false
+      failed_when: rsnapshot_verify.rc != 0 or 'rsnapshot' in rsnapshot_verify.stderr
+
+    - name: Stat the copy
+      ansible.builtin.stat:
+        path: /srv/backup/daily.0/data/foo
+      register: rsnapshot_copy
+
+    - name: Read the heartbeat
+      ansible.builtin.slurp:
+        src: /var/lib/prometheus/node-exporter/rsnapshot.prom
+      register: rsnapshot_heartbeat
+
+    - name: Assert the backup
+      ansible.builtin.assert:
+        that:
+          - rsnapshot_copy.stat.exists
+          - rsnapshot_heartbeat.content | b64decode is match('rsnapshot_last_success_timestamp_seconds \d+\n$')

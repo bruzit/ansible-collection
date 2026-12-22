@@ -1,0 +1,34 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: ../../../../.config/molecule/prepare.yaml
+
+- name: Install systemd and create the backup source and root
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Install systemd
+      ansible.builtin.apt:
+        name: systemd
+        state: present
+
+    - name: Create the directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - /srv/backup
+        - /srv/data
+
+    - name: Create the source file
+      ansible.builtin.copy:
+        content: "foo\n"
+        dest: /srv/data/foo
+        mode: "0644"
+
+    - name: Age the source file past the settle time
+      ansible.builtin.file:
+        path: /srv/data/foo
+        state: file
+        modification_time: "202601010000.00"
