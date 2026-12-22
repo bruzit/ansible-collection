@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.113.0](https://github.com/bruzit/ansible-collection/compare/v0.112.1...v0.113.0) (2026-12-22)
+
+### Features
+
+* **cron:** add role restricting cron to root and listed users ([e17a8c1](https://github.com/bruzit/ansible-collection/commit/e17a8c15fb28f9e9e6eb566f59c15e58e42a3378))
+
 ## [0.112.1](https://github.com/bruzit/ansible-collection/compare/v0.112.0...v0.112.1) (2026-12-21)
 
 ### Bug Fixes
