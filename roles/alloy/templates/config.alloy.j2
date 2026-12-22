@@ -3,7 +3,11 @@ local.file "token" {
   is_secret = true
 }
 
-prometheus.exporter.unix "node" { }
+prometheus.exporter.unix "node" {
+  textfile {
+    directory = "/var/lib/prometheus/node-exporter"
+  }
+}
 
 prometheus.scrape "node" {
   targets    = prometheus.exporter.unix.node.targets

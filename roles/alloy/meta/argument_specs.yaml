@@ -9,6 +9,8 @@ argument_specs:
         token applies without a restart.
       - MAC addresses, hardware serials and UUIDs are dropped from metric labels, MAC addresses in log lines replaced
         by C(<mac>).
+      - The textfile collector reads C(/var/lib/prometheus/node-exporter/*.prom), which the role creates, e.g. job
+        heartbeats C(<job>_last_success_timestamp_seconds).
     options:
       alloy_metrics_url:
         type: str
