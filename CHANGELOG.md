@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.114.0](https://github.com/bruzit/ansible-collection/compare/v0.113.0...v0.114.0) (2026-12-22)
+
+### Features
+
+* **alloy:** read job heartbeats with the textfile collector ([f187a6c](https://github.com/bruzit/ansible-collection/commit/f187a6c25ffae23522f406810e575b8af94a7b7a))
+
 ## [0.113.0](https://github.com/bruzit/ansible-collection/compare/v0.112.1...v0.113.0) (2026-12-22)
 
 ### Features
