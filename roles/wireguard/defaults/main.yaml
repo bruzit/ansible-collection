@@ -1,5 +1,6 @@
 ---
 wireguard_port: 51820
+wireguard_private_key: ""
 wireguard_egress_interface: ""
 wireguard_routes: []
 wireguard_autostart: true
