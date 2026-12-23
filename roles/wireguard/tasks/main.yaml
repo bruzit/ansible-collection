@@ -5,11 +5,24 @@
     name: wireguard-tools
     state: present
 
+- name: Install the private key
+  become: true
+  ansible.builtin.copy:
+    content: "{{ wireguard_private_key }}\n"
+    dest: /etc/wireguard/wg0.key
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  when: wireguard_private_key | length > 0
+  notify: Restart WireGuard
+
 - name: Generate the private key
   become: true
   ansible.builtin.shell: umask 077 && wg genkey >/etc/wireguard/wg0.key
   args:
     creates: /etc/wireguard/wg0.key
+  when: wireguard_private_key | length == 0
 
 - name: Read the public key
   become: true

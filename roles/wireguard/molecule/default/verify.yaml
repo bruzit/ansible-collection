@@ -41,6 +41,16 @@
           - wireguard_table.stdout is search('udp dport 51820 accept')
           - wireguard_table.stdout is search('oifname "wg0" accept')
 
+    - name: Derive the public key
+      ansible.builtin.shell: wg pubkey </etc/wireguard/wg0.key
+      register: wireguard_pubkey
+      changed_when: false
+
+    - name: Assert the given private key is installed
+      when: inventory_hostname == 'ubuntu-22'
+      ansible.builtin.assert:
+        that: wireguard_pubkey.stdout == 'hSDwCYkwp1R0i33ctD73Wg2/Og0mOBr066SpjqqbTmo='
+
     - name: Assert the spoke connects out without a listener
       when: inventory_hostname != 'ubuntu-26'
       ansible.builtin.assert:

@@ -3,8 +3,9 @@ argument_specs:
   main:
     short_description: WireGuard interface wg0 via wg-quick, hub or spoke of a hub-and-spoke VPN.
     description:
-      - The private key is generated on the host in C(/etc/wireguard/wg0.key) and never leaves it; the public key is
-        printed for the peer list. Each peer's preshared key goes to C(/etc/wireguard/wg0-<name>.psk); both are set by
+      - The private key in C(/etc/wireguard/wg0.key) is O(wireguard_private_key), or generated on the host when empty;
+        the public key is printed for the peer list. Each peer's preshared key goes to
+        C(/etc/wireguard/wg0-<name>.psk); both are set by
         C(PostUp), so C(wg0.conf) holds no secret.
       - Hub when O(wireguard_egress_interface) is set - listens on O(wireguard_port), forwards new connections only
         from wg0 to that interface and masquerades the peers' IPv4 there. Internet to peers and peer to peer stay
@@ -43,6 +44,13 @@ argument_specs:
           endpoint:
             type: str
             description: Host name or address of the peer; the port is O(wireguard_port). Set on spokes for the hub.
+      wireguard_private_key:
+        type: str
+        default: ""
+        no_log: true
+        description: >-
+          Private key of wg0, e.g. from a password manager, so a rebuilt host keeps its public key; empty generates
+          one on the host.
       wireguard_port:
         type: int
         default: 51820

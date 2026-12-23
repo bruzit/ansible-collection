@@ -37,6 +37,8 @@ provisioner:
     host_vars:
       ubuntu-22:
         wireguard_address: 198.51.100.2/32
+        # RFC 7748 6.1 test vector
+        wireguard_private_key: dwdtCnMYpX08FsFyUbJmRd9ML4frwJkqsXf7pR25LCo=  # gitleaks:allow
       ubuntu-24:
         wireguard_address: 198.51.100.4/32
         wireguard_peers:
