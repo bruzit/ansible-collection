@@ -1,0 +1,13 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: ../../../../.config/molecule/prepare.yaml
+
+- name: Install systemd and logrotate
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Install systemd and logrotate
+      ansible.builtin.apt:
+        name: [logrotate, systemd]
+        state: present
