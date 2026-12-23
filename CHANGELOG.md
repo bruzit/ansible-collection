@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.115.0](https://github.com/bruzit/ansible-collection/compare/v0.114.0...v0.115.0) (2026-12-23)
+
+### Features
+
+* **rsnapshot:** add role for daily hardlinked backups ([396254e](https://github.com/bruzit/ansible-collection/commit/396254e2a72a05ddde0d0ef0739827cf9a029913))
+
 ## [0.114.0](https://github.com/bruzit/ansible-collection/compare/v0.113.0...v0.114.0) (2026-12-22)
 
 ### Features
