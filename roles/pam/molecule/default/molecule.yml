@@ -1,0 +1,7 @@
+---
+provisioner:
+  inventory:
+    group_vars:
+      all:
+        # CIS wants 900; short, so that the test sees the lockout expire
+        pam_faillock_unlock_time: 60

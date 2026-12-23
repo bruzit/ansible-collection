@@ -1,0 +1,2 @@
+---
+pam_profiles: "{{ ['bruzit-faillock-preauth', 'bruzit-faillock-authfail', 'bruzit-pwhistory'] + (['bruzit-umask'] if pam_umask else []) }}"

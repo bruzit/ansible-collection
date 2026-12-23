@@ -1,0 +1,8 @@
+Name: BruzIT password history
+Default: no
+Priority: 512
+Password-Type: Primary
+Password:
+	requisite	pam_pwhistory.so remember=24 enforce_for_root use_authtok
+Password-Initial:
+	requisite	pam_pwhistory.so remember=24 enforce_for_root

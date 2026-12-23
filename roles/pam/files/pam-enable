@@ -1,0 +1,71 @@
+#!/bin/bash
+# Enables the given bruzit-* pam-auth-update profiles, disables the other ones and checks the resulting stack.
+# Every other exit removes all bruzit-* profiles, which returns the distribution's stack, and exits 1.
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+stack=(/etc/pam.d/common-{auth,account,password,session,session-noninteractive})
+all=(bruzit-faillock-preauth bruzit-faillock-authfail bruzit-pwhistory bruzit-umask)
+
+off=()
+for profile in "${all[@]}"; do
+  [[ " $* " == *" $profile "* ]] || off+=("$profile")
+done
+
+state() { sha256sum "${stack[@]}"; }
+
+# Retries, because a package installation running meanwhile locks debconf
+update() {
+  local output
+  for _ in {1..12}; do
+    if output=$(pam-auth-update --package "$@" 2>&1); then
+      # It leaves locally modified files alone and still exits 0
+      [[ $output == *"Local modifications"* ]] || return 0
+      break
+    fi
+    sleep 5
+  done
+  echo "$output" >&2
+  return 1
+}
+
+check() {
+  local file module
+  # Order: refuse a locked account, check the password, count the failure
+  grep -v '^#' "${stack[0]}" | tr -s '\t\n' ' ' |
+    grep -Eq 'pam_faillock\.so preauth .*pam_unix\.so .*pam_faillock\.so authfail ' ||
+    { echo "common-auth lacks the lockout" >&2; return 1; }
+  grep -Eq '^account\s+required\s+pam_faillock\.so' "${stack[1]}" || return 1
+  grep -v '^#' "${stack[2]}" | tr -s '\t\n' ' ' |
+    grep -Eq 'pam_pwquality\.so .*pam_pwhistory\.so .*pam_unix\.so ' || return 1
+  for file in "${stack[@]}"; do
+    while read -r module; do
+      compgen -G "/usr/lib/*/security/$module" >/dev/null ||
+        { echo "$file: $module is missing" >&2; return 1; }
+    done < <(sed -n 's/^[a-z].*[[:space:]]\(pam_[a-z0-9_]*\.so\).*/\1/p' "$file")
+  done
+  # A whole account and session phase
+  timeout --signal KILL 60 su --shell /bin/sh --command true root </dev/null
+}
+
+rollback() {
+  set +e
+  trap - EXIT
+  update --remove "${all[@]}"
+  if grep -q pam_faillock "${stack[@]}"; then
+    echo "PAM update failed and the bruzit-* profiles are still enabled: keep a root shell open and repair the stack" >&2
+  else
+    echo "PAM update failed, the bruzit-* profiles are removed" >&2
+  fi
+  exit 1
+}
+
+before=$(state)
+# From here only SIGKILL stops the script: neither a lost connection nor a signal may leave a broken stack behind
+trap '' HUP INT TERM PIPE
+trap rollback EXIT
+update --enable "$@"
+[ ${#off[@]} -eq 0 ] || update --remove "${off[@]}"
+check
+trap - EXIT
+[ "$(state)" = "$before" ] || echo changed

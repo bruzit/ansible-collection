@@ -1,0 +1,31 @@
+---
+- name: Use sudo with the right password
+  ansible.builtin.command: &pam_right
+    cmd: runuser -u molecule -- {{ pam_sudo_path }} -k -S id -u
+    stdin: "{{ pam_password }}\n"
+  register: pam_run
+  changed_when: false
+  failed_when: pam_run.stdout != '0'
+
+- name: Fail to log in 5 times
+  ansible.builtin.command:
+    cmd: runuser -u molecule -- {{ pam_sudo_path }} -k -S -p '' id -u
+    stdin: "wrong\n"
+  loop: "{{ range(5) | list }}"
+  register: pam_run
+  changed_when: false
+  failed_when: pam_run.rc == 0
+
+- name: Refuse the right password while locked
+  ansible.builtin.command: *pam_right
+  register: pam_run
+  changed_when: false
+  failed_when: pam_run.rc == 0
+
+- name: Wait for the lockout to expire
+  ansible.builtin.command: *pam_right
+  register: pam_run
+  until: pam_run.rc == 0
+  retries: 12
+  delay: 10
+  changed_when: false

@@ -1,0 +1,7 @@
+Name: BruzIT default umask
+Default: no
+Priority: 0
+Session-Type: Additional
+Session-Interactive-Only: yes
+Session:
+	optional	pam_umask.so umask={{ pam_umask }} nousergroups

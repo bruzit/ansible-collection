@@ -1,0 +1,171 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  vars:
+    pam_password: hT4#vBq9!xLm2w
+    # sudo-rs and, since Ubuntu 25.10, the original sudo as sudo.ws
+    pam_sudo: "{{ pam_sudo_binaries.files | map(attribute='path') | sort }}"
+
+  tasks:
+    - name: Find the sudo implementations
+      ansible.builtin.find:
+        paths: /usr/bin
+        patterns: [sudo, sudo.ws]
+        file_type: any
+      register: pam_sudo_binaries
+
+    - name: Read the enabled PAM stack
+      ansible.builtin.command: grep -h pam_ /etc/pam.d/common-auth /etc/pam.d/common-account /etc/pam.d/common-password
+      register: pam_stack
+      changed_when: false
+
+    - name: Assert the modules and their options
+      ansible.builtin.assert:
+        that:
+          - pam_stack.stdout is search('requisite\s+pam_faillock.so preauth')
+          - pam_stack.stdout is search('\[default=die\]\s+pam_faillock.so authfail')
+          - pam_stack.stdout is search('account\s+required\s+pam_faillock.so')
+          - pam_stack.stdout is search('pam_pwquality.so retry=3')
+          - pam_stack.stdout is search('pam_pwhistory.so remember=24 enforce_for_root use_authtok')
+          # Ubuntu defaults the role relies on
+          - pam_stack.stdout is search('pam_unix.so .*use_authtok .*yescrypt')
+
+    - name: Create the test users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        groups: sudo
+        append: true
+        shell: /bin/bash
+      loop: [molecule, other]
+
+    - name: Reject weak passwords, set by root too
+      ansible.builtin.command:
+        cmd: passwd molecule
+        stdin: "{{ item }}\n{{ item }}\n"
+      loop: [Sh0rt!pw, alllowercaseletters, aaaaQ7!xkq9vTn]
+      register: pam_passwd
+      changed_when: false
+      failed_when: pam_passwd.rc == 0
+
+    - name: Set a strong password
+      ansible.builtin.command:
+        cmd: passwd molecule
+        stdin: "{{ pam_password }}\n{{ pam_password }}\n"
+      changed_when: true
+
+    - name: Reject the same password again
+      ansible.builtin.command:
+        cmd: passwd molecule
+        stdin: "{{ pam_password }}\n{{ pam_password }}\n"
+      register: pam_passwd
+      changed_when: false
+      failed_when: pam_passwd.rc == 0 or 'already used' not in pam_passwd.stdout ~ pam_passwd.stderr
+
+    - name: Read the password hash
+      ansible.builtin.command: getent shadow molecule
+      register: pam_shadow
+      changed_when: false
+
+    - name: Assert the password is hashed with yescrypt
+      ansible.builtin.assert:
+        that: pam_shadow.stdout.split(':')[1].startswith('$y$')
+
+    - name: Test each sudo implementation
+      ansible.builtin.include_tasks: tasks/lockout.yaml
+      loop: "{{ pam_sudo }}"
+      loop_control:
+        loop_var: pam_sudo_path
+
+    - name: Refuse su to a user, even with the right password
+      ansible.builtin.command:
+        cmd: runuser -u other -- su --command true molecule
+        stdin: "{{ pam_password }}\n"
+      register: pam_su
+      changed_when: false
+      failed_when: pam_su.rc == 0
+
+    - name: Read the umask and the idle timeout of a login shell
+      ansible.builtin.command: su --login --command 'bash -lic "echo \$(umask) \$TMOUT"' molecule
+      register: pam_login
+      changed_when: false
+
+    - name: Read the idle timeout of a script
+      ansible.builtin.command: bash -lc 'echo "[$TMOUT]"'
+      register: pam_script
+      changed_when: false
+
+    - name: Assert the login defaults
+      ansible.builtin.assert:
+        that:
+          - pam_login.stdout == '0027 900'
+          - pam_script.stdout == '[]'
+
+    - name: Apply the softer desktop settings
+      ansible.builtin.include_role:
+        name: pam
+      vars:
+        pam_faillock_unlock_time: 60
+        pam_faillock_fail_interval: 60
+        pam_pwquality_minlen: 8
+        pam_umask: ""
+        pam_tmout: 0
+
+    - name: Set a password of 8 characters
+      ansible.builtin.command:
+        cmd: passwd molecule
+        stdin: "{{ item }}\n{{ item }}\n"
+      loop: ['mK7!vq2#']
+      changed_when: true
+
+    - name: Read the umask and the idle timeout of a desktop login shell
+      ansible.builtin.command: su --login --command 'bash -lic "echo \$(umask) [\$TMOUT]"' molecule
+      register: pam_login
+      changed_when: false
+
+    - name: Assert the distribution's login defaults
+      ansible.builtin.assert:
+        that: pam_login.stdout == '0002 []'
+
+    - name: Roll back a stack that fails its check
+      block:
+        - name: Install a su that always fails
+          ansible.builtin.copy:
+            dest: /usr/local/bin/su
+            content: "#!/bin/sh\nexit 1\n"
+            mode: "0755"
+
+        - name: Apply the role
+          ansible.builtin.include_role:
+            name: pam
+
+        - name: Fail as the failed check was ignored
+          ansible.builtin.fail:
+            msg: the failed check did not fail the role
+
+      rescue:
+        - name: Assert the check failed the role
+          ansible.builtin.assert:
+            that: ansible_failed_task.name is search('Enable the PAM profiles')
+
+        - name: Read the PAM stack
+          ansible.builtin.command: grep -hE 'faillock|pwhistory|umask=' /etc/pam.d/common-auth /etc/pam.d/common-account
+            /etc/pam.d/common-password /etc/pam.d/common-session
+          register: pam_rolled_back
+          changed_when: false
+          failed_when: pam_rolled_back.rc != 1
+
+        - name: Use sudo with the rolled back stack
+          ansible.builtin.command:
+            cmd: runuser -u molecule -- {{ item }} -k -S id -u
+            stdin: "mK7!vq2#\n"
+          loop: "{{ pam_sudo }}"
+          changed_when: false
+
+      always:
+        - name: Remove the su that always fails
+          ansible.builtin.file:
+            path: /usr/local/bin/su
+            state: absent
