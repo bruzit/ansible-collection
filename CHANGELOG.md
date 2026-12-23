@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.116.0](https://github.com/bruzit/ansible-collection/compare/v0.115.0...v0.116.0) (2026-12-23)
+
+### Features
+
+* **file_audit:** add role reporting unsafe file permissions ([a8fbda0](https://github.com/bruzit/ansible-collection/commit/a8fbda03518fa10540a7696cfa9b178868309076))
+* **journald:** add role limiting the journal and log file access ([3bf7ee4](https://github.com/bruzit/ansible-collection/commit/3bf7ee44fe6d05831c34416209ed726bcdcc7e2b))
+
 ## [0.115.0](https://github.com/bruzit/ansible-collection/compare/v0.114.0...v0.115.0) (2026-12-23)
 
 ### Features
