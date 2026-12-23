@@ -1,0 +1,7 @@
+---
+pam_faillock_deny: 5
+pam_faillock_unlock_time: 900
+pam_faillock_fail_interval: 900
+pam_pwquality_minlen: 14
+pam_umask: "0027"
+pam_tmout: 900

@@ -1,0 +1,6 @@
+Name: BruzIT account lockout, count failed logins
+Default: no
+Priority: 0
+Auth-Type: Primary
+Auth:
+	[default=die]	pam_faillock.so authfail

@@ -1,0 +1,107 @@
+---
+- name: Assert the lockout expires
+  ansible.builtin.assert:
+    that:
+      - pam_faillock_deny | int > 0
+      - pam_faillock_unlock_time | int > 0
+      - pam_faillock_fail_interval | int > 0
+    fail_msg: pam_faillock_* must be above 0; 0 means never lock, or never unlock.
+    quiet: true
+
+# Without cracklib-runtime there is no dictionary and pwquality rejects every password
+- name: Install the password quality module and its dictionary
+  become: true
+  ansible.builtin.apt:
+    name: [libpam-pwquality, cracklib-runtime]
+    state: present
+
+- name: Create the pwquality drop-in directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/security/pwquality.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  register: pam_pwquality_dir
+
+- name: Configure the password quality
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/security/pwquality.conf.d/50-bruzit.conf
+    content: |
+      minlen = {{ pam_pwquality_minlen }}
+      minclass = 3
+      difok = 2
+      maxrepeat = 3
+      maxsequence = 3
+      enforce_for_root
+    owner: root
+    group: root
+    mode: "0644"
+  when: not (ansible_check_mode and pam_pwquality_dir is changed)
+
+# No even_deny_root: root stays the way in when every other account is locked
+- name: Configure the account lockout
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/security/faillock.conf
+    content: |
+      deny = {{ pam_faillock_deny }}
+      unlock_time = {{ pam_faillock_unlock_time }}
+      fail_interval = {{ pam_faillock_fail_interval }}
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install the PAM profiles
+  become: true
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: /usr/share/pam-configs/{{ item }}
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ pam_profiles }}"
+
+# One script, because with a broken stack the next task could not become root to repair it
+- name: Enable the PAM profiles, or remove them when the new stack fails
+  become: true
+  ansible.builtin.script:
+    cmd: pam-enable {{ pam_profiles | join(' ') }}
+  register: pam_enable
+  changed_when: "'changed' in pam_enable.stdout_lines"
+
+# Without a group wheel, pam_wheel allows group 0, so only root. The file is a conffile outside pam-auth-update
+- name: Restrict su to root
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/su
+    regexp: '^(# )?auth\s+required\s+pam_wheel\.so( use_uid)?$'
+    line: auth       required   pam_wheel.so use_uid
+    insertafter: '^auth\s+sufficient\s+pam_rootok\.so'
+
+- name: Configure the idle logout of interactive login shells
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/profile.d/50-bruzit-tmout.sh
+    content: |
+      # Read-only once set, so sourcing the profile again must not assign it
+      case $- in *i*)
+        if ! readonly -p | grep -q 'TMOUT='; then
+          TMOUT={{ pam_tmout }}
+          readonly TMOUT
+          export TMOUT
+        fi
+      esac
+    owner: root
+    group: root
+    mode: "0644"
+  when: pam_tmout > 0
+
+- name: Remove the idle logout of interactive login shells
+  become: true
+  ansible.builtin.file:
+    path: /etc/profile.d/50-bruzit-tmout.sh
+    state: absent
+  when: pam_tmout == 0

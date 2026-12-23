@@ -1,0 +1,33 @@
+---
+argument_specs:
+  main:
+    short_description: PAM account lockout, password quality and history, su restriction, default umask and idle shell logout.
+    description:
+      - The defaults are CIS Level 1 for servers.
+      - The PAM stack changes only through C(pam-auth-update) profiles; when the new stack fails its check, the profiles
+        are removed again and the role fails.
+    options:
+      pam_faillock_deny:
+        type: int
+        default: 5
+        description: Failed logins within O(pam_faillock_fail_interval) that lock the account; root is never locked.
+      pam_faillock_unlock_time:
+        type: int
+        default: 900
+        description: Seconds until a locked account unlocks by itself.
+      pam_faillock_fail_interval:
+        type: int
+        default: 900
+        description: Seconds during which failed logins are counted together.
+      pam_pwquality_minlen:
+        type: int
+        default: 14
+        description: Minimum length of a new password; existing passwords keep working.
+      pam_umask:
+        type: str
+        default: "0027"
+        description: umask of login sessions (SSH, console, C(su), C(sudo -i)); empty keeps the distribution's.
+      pam_tmout:
+        type: int
+        default: 900
+        description: Seconds after which an idle interactive login shell logs out; C(0) disables it.
