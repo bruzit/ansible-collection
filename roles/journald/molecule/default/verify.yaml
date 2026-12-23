@@ -1,0 +1,62 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Read the merged journald configuration
+      ansible.builtin.command: systemd-analyze cat-config systemd/journald.conf
+      register: journald_config
+      changed_when: false
+
+    - name: Assert the journald configuration
+      ansible.builtin.assert:
+        that:
+          - journald_config.stdout_lines | select('match', 'Storage=') | list == ['Storage=persistent']
+          - journald_config.stdout_lines | select('match', 'SystemMaxUse=') | list == ['SystemMaxUse=500M']
+          - journald_config.stdout_lines | select('match', 'Compress=') | list == []
+          - "'#Compress=yes' in journald_config.stdout_lines"
+
+    - name: Verify the logrotate unit with its drop-in
+      ansible.builtin.command: systemd-analyze verify logrotate.service
+      register: journald_unit
+      changed_when: false
+      failed_when: journald_unit.rc != 0 or 'bruzit.conf' in journald_unit.stderr
+
+    - name: Rotate dpkg.log
+      ansible.builtin.command: logrotate --force /etc/logrotate.d/dpkg
+      changed_when: true
+
+    - name: Apply the log file permissions as after a rotation
+      ansible.builtin.command: systemd-tmpfiles --create /etc/tmpfiles.d/bruzit-logs.conf
+      changed_when: true
+
+    - name: Find world-readable logs
+      ansible.builtin.command: >-
+        find /var/log -path /var/log/apt -prune -o -type f -perm /0137 -not -name lastlog -not -name wtmp -not -name btmp
+        -print
+      register: journald_logs
+      changed_when: false
+
+    - name: Stat the rotated dpkg.log
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: journald_dpkg_logs
+      loop:
+        - /var/log/dpkg.log
+        - /var/log/dpkg.log.1
+
+    - name: Stat the apt log directory
+      ansible.builtin.stat:
+        path: /var/log/apt
+      register: journald_apt_logs
+
+    - name: Assert the log file permissions
+      ansible.builtin.assert:
+        that:
+          - journald_logs.stdout == ''
+          - journald_dpkg_logs.results | map(attribute='stat.mode') | unique == ['0640']
+          - journald_dpkg_logs.results | map(attribute='stat.gr_name') | unique == ['adm']
+          - journald_apt_logs.stat.mode == '0750'
+          - journald_apt_logs.stat.gr_name == 'adm'

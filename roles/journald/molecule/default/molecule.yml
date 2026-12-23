@@ -1,0 +1,8 @@
+---
+provisioner:
+  playbooks:
+    prepare: prepare.yaml
+  inventory:
+    group_vars:
+      all:
+        journald_system_max_use: 500M

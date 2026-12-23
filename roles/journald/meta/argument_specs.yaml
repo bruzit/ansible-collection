@@ -1,0 +1,19 @@
+---
+argument_specs:
+  main:
+    short_description: Persistent, size-bounded journal and log file permissions (CIS 6.1.1.1, 6.1.3.1).
+    description:
+      - Writes C(/etc/systemd/journald.conf.d/bruzit.conf) with C(Storage=persistent) and O(journald_system_max_use).
+        Compression is the systemd default and not set. Restarts journald on a change; running services keep logging.
+      - Takes world read access from the package and boot logs in C(/var/log) through
+        C(/etc/tmpfiles.d/bruzit-logs.conf), applied on a change, at boot and after each logrotate run, since the
+        packaged logrotate rules create C(dpkg.log) and C(alternatives.log) as C(0644). Group C(adm) keeps read access.
+        C(/var/log/apt) is closed as a directory, since apt sets C(history.log) back to C(0644) on every run.
+      - rsyslog keeps the Ubuntu defaults, which already write its files as C(0640) C(syslog:adm).
+    options:
+      journald_system_max_use:
+        type: str
+        default: 1G
+        description: >-
+          Maximum disk use of the journal, C(SystemMaxUse), e.g. C(500M). The systemd default is 10 % of the file
+          system, at most 4 GiB.

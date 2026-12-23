@@ -1,0 +1,58 @@
+---
+- name: Create the drop-in directories
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - /etc/systemd/journald.conf.d
+    - /etc/systemd/system/logrotate.service.d
+  register: journald_directories
+
+# Ubuntu 22.04 and 24.04 default to Storage=auto, volatile once /var/log/journal is missing
+- name: Configure journald
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/bruzit.conf
+    content: |
+      [Journal]
+      Storage=persistent
+      SystemMaxUse={{ journald_system_max_use }}
+    owner: root
+    group: root
+    mode: "0644"
+  when: not (ansible_check_mode and journald_directories is changed)
+  notify: Restart journald
+
+- name: Configure the log file permissions
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/bruzit-logs.conf
+    content: |
+      z /var/log/alternatives.log* 0640 root adm
+      z /var/log/apt 0750 root adm
+      z /var/log/bootstrap.log 0640 root adm
+      z /var/log/dpkg.log* 0640 root adm
+      z /var/log/faillog 0640 root adm
+      z /var/log/fontconfig.log 0640 root adm
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Apply the log file permissions
+
+# Not in the logrotate rules: a changed conffile makes unattended-upgrades skip the package
+- name: Apply the log file permissions after each rotation
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/logrotate.service.d/bruzit.conf
+    content: |
+      [Service]
+      ExecStartPost=/usr/bin/systemd-tmpfiles --create /etc/tmpfiles.d/bruzit-logs.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: not (ansible_check_mode and journald_directories is changed)
+  notify: Reload systemd

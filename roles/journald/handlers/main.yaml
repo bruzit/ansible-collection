@@ -1,0 +1,28 @@
+---
+- name: Detect running systemd
+  ansible.builtin.stat:
+    path: /run/systemd/system
+  register: journald_systemd
+  listen:
+    - Restart journald
+    - Reload systemd
+
+- name: Reload the systemd units
+  become: true
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: journald_systemd.stat.exists
+  listen: Reload systemd
+
+- name: Restart systemd-journald
+  become: true
+  ansible.builtin.systemd_service:
+    name: systemd-journald
+    state: restarted
+  when: journald_systemd.stat.exists
+  listen: Restart journald
+
+- name: Apply the log file permissions
+  become: true
+  ansible.builtin.command: systemd-tmpfiles --create /etc/tmpfiles.d/bruzit-logs.conf
+  changed_when: true
