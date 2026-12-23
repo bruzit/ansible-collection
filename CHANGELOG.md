@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.118.0](https://github.com/bruzit/ansible-collection/compare/v0.117.0...v0.118.0) (2026-12-23)
+
+### Features
+
+* **wireguard:** take the private key from a variable ([f00768b](https://github.com/bruzit/ansible-collection/commit/f00768b39bf7951e9d7ac4338293520da3b49c82))
+
 ## [0.117.0](https://github.com/bruzit/ansible-collection/compare/v0.116.0...v0.117.0) (2026-12-23)
 
 ### Features
