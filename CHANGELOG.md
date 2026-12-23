@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.119.0](https://github.com/bruzit/ansible-collection/compare/v0.118.0...v0.119.0) (2026-12-23)
+
+### Features
+
+* **ssh:** harden server to cis level 1, keep sessions through 15 min outages ([d610684](https://github.com/bruzit/ansible-collection/commit/d61068449a5f5cc2a52c4edb784b53d82afd2cc2))
+
 ## [0.118.0](https://github.com/bruzit/ansible-collection/compare/v0.117.0...v0.118.0) (2026-12-23)
 
 ### Features
