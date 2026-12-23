@@ -18,8 +18,9 @@
     - name: Assert the drop-in and the effective configuration
       ansible.builtin.assert:
         that:
-          - (ssh_client_dropin.content | b64decode) == "ServerAliveInterval 60\n"
+          - (ssh_client_dropin.content | b64decode) == "ServerAliveInterval 60\nServerAliveCountMax 15\n"
           - "'serveraliveinterval 60' in ssh_client_effective.stdout_lines"
+          - "'serveralivecountmax 15' in ssh_client_effective.stdout_lines"
 
     - name: Read the system-wide known hosts
       ansible.builtin.slurp:

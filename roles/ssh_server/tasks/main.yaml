@@ -36,33 +36,42 @@
     name: openssh-server
     state: present
 
+- name: Restrict access to the SSH server configuration
+  become: true
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config
+    state: file
+    owner: root
+    group: root
+    mode: "0600"
+  # Absent on a fresh host in check mode
+  ignore_errors: "{{ ansible_check_mode }}"
+
+# sshd -t and -T need it; only the running ssh.service creates it
+- name: Ensure the privilege separation directory
+  become: true
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 # 10- sorts before cloud-init's 50-cloud-init.conf and sshd keeps the first value
 - name: Harden the SSH server
   become: true
-  ansible.builtin.copy:
-    content: |
-      PermitRootLogin no
-      PasswordAuthentication no
-      KbdInteractiveAuthentication no
+  ansible.builtin.template:
+    src: sshd_config.j2
     dest: /etc/ssh/sshd_config.d/10-bruzit.conf
     owner: root
     group: root
-    mode: "0644"
+    mode: "0600"
+    validate: /usr/sbin/sshd -t -f %s
   notify: Reload SSH server
 
 - name: Read the SSH server ports
   when: nftables_enabled
   block:
-    # sshd -T needs it; only the running ssh.service creates it
-    - name: Ensure the privilege separation directory
-      become: true
-      ansible.builtin.file:
-        path: /run/sshd
-        state: directory
-        owner: root
-        group: root
-        mode: "0755"
-
     - name: Read the effective SSH server configuration
       become: true
       ansible.builtin.command: /usr/sbin/sshd -T
