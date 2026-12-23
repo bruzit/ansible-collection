@@ -1,0 +1,44 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: ../../../../.config/molecule/prepare.yaml
+
+- name: Install systemd and create files with findings
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Install systemd
+      ansible.builtin.apt:
+        name: systemd
+        state: present
+
+    - name: Create the directories
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        mode: "{{ item.mode }}"
+      loop:
+        - { path: /srv/excluded, mode: "0755" }
+        - { path: /srv/open, mode: "0777" }
+        - { path: /srv/sticky, mode: "1777" }
+        - { path: /home/alice/docs, mode: "0755" }
+        - { path: /home/alice/excluded, mode: "0755" }
+
+    - name: Create the files
+      ansible.builtin.copy:
+        content: ""
+        dest: "{{ item.path }}"
+        owner: "{{ item.owner | default('root') }}"
+        mode: "{{ item.mode | default('0644') }}"
+      loop:
+        - { path: /srv/clean }
+        - { path: /srv/excluded/writable, mode: "0666" }
+        - { path: /srv/suid, mode: "4755" }
+        - { path: /srv/unowned, owner: "4242" }
+        - { path: /srv/writable file, mode: "0666" }
+        - { path: /home/alice/docs/foo, mode: "0666" }
+        - { path: /home/alice/docs/bar, mode: "0666" }
+        - { path: /home/alice/excluded/baz, mode: "0666" }
+        - { path: /opt/suid, mode: "4755" }
+        - { path: "/opt/line\nbreak", mode: "0666" }
+        - { path: /etc/shells, mode: "0664" }

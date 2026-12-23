@@ -1,0 +1,10 @@
+[Unit]
+Description=Report unsafe file permissions and ownership on schedule
+
+[Timer]
+OnCalendar={{ file_audit_schedule }}
+RandomizedDelaySec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,37 @@
+---
+argument_specs:
+  main:
+    short_description: Weekly report of unsafe file permissions and ownership to the journal (CIS 7.1), changes nothing.
+    description:
+      - Installs C(/usr/local/sbin/file-audit), run by C(file-audit.timer) at idle priority in a read-only sandbox.
+      - >-
+        Warnings - mode or owner of C(/etc/passwd), C(group), C(shadow), C(gshadow), their backups, C(shells) and
+        C(security/opasswd) (7.1.1 to 7.1.10), world-writable files and directories without the sticky bit (7.1.11),
+        files without an existing owner or group (7.1.12), SUID and SGID files of no deb package (7.1.13). The last
+        line has the totals, packaged SUID and SGID files included.
+      - Scans C(/) and ext4, xfs, f2fs and zfs mounts. Network, tmpfs, snap and Windows mounts and O(file_audit_exclude)
+        are left out.
+      - In the journal, at most 100 paths per check, and names only below C(/boot), C(/etc), C(/opt), C(/usr) and
+        C(/var/{cache,lib,log,spool}); elsewhere one count per top-level directory, so names of personal files stay on
+        the host. C(sudo file-audit) prints every path.
+    options:
+      file_audit_schedule:
+        type: str
+        default: Mon 05:00
+        description: C(OnCalendar) of the timer, delayed by up to 1 h. A missed run starts after the next boot.
+      file_audit_exclude:
+        type: list
+        elements: str
+        default:
+          - /mnt/wslg
+          - /var/cache/private
+          - /var/lib/containerd
+          - /var/lib/docker
+          - /var/lib/kubelet
+          - /var/lib/private
+          - /var/lib/rancher/k3s/agent/containerd
+          - /var/lib/rancher/k3s/storage
+        description: >-
+          Paths left out with everything below, also accepted findings, as C(find -path) patterns. The default is container
+          layers and volumes and the state of C(DynamicUser) services, whose owners have no account on the host, and
+          WSL's second mount of C(/).
