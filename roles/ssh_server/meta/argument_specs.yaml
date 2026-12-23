@@ -1,0 +1,12 @@
+---
+argument_specs:
+  main:
+    short_description: OpenSSH server hardened to CIS Level 1, keys only, no root login, post-quantum key exchange kept at upstream defaults.
+    options:
+      ssh_server_disable_forwarding:
+        type: bool
+        default: true
+        description:
+          - C(DisableForwarding yes), refuses TCP, Unix socket, agent, X11 and tunnel forwarding through the host.
+          - Set false on a host used with C(ProxyJump), C(ssh -L), C(ssh -R), C(ssh -D), C(ssh -A), C(ssh -X) or
+            VS Code Remote SSH.

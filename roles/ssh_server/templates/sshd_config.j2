@@ -1,0 +1,13 @@
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+MaxAuthTries 4
+LoginGraceTime 60
+MaxStartups 10:30:60
+ClientAliveInterval 60
+ClientAliveCountMax 15
+DisableForwarding {{ ssh_server_disable_forwarding | ternary('yes', 'no') }}
+Banner /etc/issue.net
+# Removed from the defaults, so new upstream algorithms still arrive; KexAlgorithms stays at the post-quantum defaults
+Ciphers -aes128-*,aes192-*
+MACs -umac-*,hmac-sha1*

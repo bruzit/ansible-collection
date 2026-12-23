@@ -11,6 +11,7 @@
   ansible.builtin.copy:
     content: |
       ServerAliveInterval 60
+      ServerAliveCountMax 15
     dest: /etc/ssh/ssh_config.d/10-bruzit.conf
     owner: root
     group: root
