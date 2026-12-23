@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.117.0](https://github.com/bruzit/ansible-collection/compare/v0.116.0...v0.117.0) (2026-12-23)
+
+### Features
+
+* **pam:** add role for cis level 1 pam and login defaults ([6bd7fb1](https://github.com/bruzit/ansible-collection/commit/6bd7fb161a5773c89167338ba6daaf61967e8d54))
+
 ## [0.116.0](https://github.com/bruzit/ansible-collection/compare/v0.115.0...v0.116.0) (2026-12-23)
 
 ### Features
