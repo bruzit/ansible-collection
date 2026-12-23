@@ -1,0 +1,77 @@
+#!/bin/bash
+# Reports files with unsafe permissions or ownership (CIS 7.1). Changes nothing.
+# --journal: syslog priority prefixes; names outside the system directories can be private, so only a count
+set -euo pipefail
+
+limit=100
+system='^/(boot|etc|opt|usr|var/(cache|lib|log|spool))/'
+journal=false
+exec 3>&2
+if [ "${1:-}" = --journal ]; then
+  journal=true
+  exec 3>/dev/null # find errors contain file names
+fi
+
+declare -A count=([file-access]=0 [world-writable]=0 [unowned]=0 [suid-unpackaged]=0 [suid-packaged]=0) hidden
+
+say() { # priority (4 warning, 5 notice, 6 info), message
+  if $journal; then printf '<%s>%s\n' "$1" "$2"; else printf '%s\n' "$2"; fi
+}
+
+packaged() { # dpkg-query reads *, ?, [ and \ as a pattern; 22.04 packages ship /bin/su, found as /usr/bin/su
+  [[ $1 != *[*?[\\]* ]] && { dpkg-query -S "$1" || dpkg-query -S "${1#/usr}"; } &>/dev/null
+}
+
+mapfile -t exclude < <(grep . /etc/file-audit.exclude)
+prune=(-path "")
+for path in "${exclude[@]}"; do prune+=(-o -path "$path"); done
+
+# Bind mounts of a subdirectory are left out, their files are found at the original path
+mounts=(/)
+while read -r target; do
+  target=$(printf %b "$target")
+  for path in "${exclude[@]}"; do [[ $target/ != $path/* ]] || continue 2; done
+  mounts+=("$target")
+done < <(findmnt -nro TARGET,FSROOT -t ext4,xfs,f2fs,zfs | awk '$1 != "/" && $2 == "/" { print $1 }')
+
+scan() {
+  local status=0 start
+  find /etc/{passwd,group}{,-} /etc/shells \( -perm /0133 -o ! -user root -o ! -group root \) \
+    -printf 'file-access %p\0' 2>/dev/null || true
+  find /etc/{shadow,gshadow}{,-} \( -perm /0137 -o ! -user root -o ! -group root ! -group shadow \) \
+    -printf 'file-access %p\0' 2>/dev/null || true
+  find /etc/security/opasswd{,.old} \( -perm /0177 -o ! -user root -o ! -group root \) \
+    -printf 'file-access %p\0' 2>/dev/null || true
+  for start in "${mounts[@]}"; do
+    find "$start" -ignore_readdir_race -xdev \( "${prune[@]}" \) -prune -o \( \
+      -type f -perm /6000 -printf 'suid %p\0' , \
+      \( -type f -o -type d ! -perm -1000 \) -perm -0002 -printf 'world-writable %p\0' , \
+      \( -type f -o -type d \) \( -nouser -o -nogroup \) -printf 'unowned %p\0' \) || status=$?
+  done
+  return $status
+}
+
+while IFS= read -r -d '' record; do
+  check=${record%% *} path=${record#* }
+  if [ "$check" = suid ]; then
+    if packaged "$path"; then
+      count[suid-packaged]=$((count[suid-packaged] + 1))
+      continue
+    fi
+    check=suid-unpackaged
+  fi
+  count[$check]=$((count[$check] + 1))
+  if $journal && [[ ! $path =~ $system ]]; then
+    top=/
+    [[ $path != /*/* ]] || top=${path#/} top=/${top%%/*}
+    hidden[$check $top]=$((${hidden[$check $top]:-0} + 1))
+  elif ! $journal || ((count[$check] <= limit)); then
+    say 4 "$check $(printf %q "$path")"
+  fi
+done < <(scan 2>&3)
+wait $! || say 5 "find reported errors: files vanished during the scan or were unreadable"
+
+for key in "${!hidden[@]}"; do say 4 "${key%% *} below $(printf %q "${key#* }"): ${hidden[$key]}"; done
+summary="scanned ${#mounts[@]} file systems in $SECONDS s:"
+for check in file-access world-writable unowned suid-unpackaged suid-packaged; do summary+=" $check=${count[$check]}"; done
+say 6 "$summary"

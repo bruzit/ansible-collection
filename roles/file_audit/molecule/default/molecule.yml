@@ -1,0 +1,10 @@
+---
+provisioner:
+  playbooks:
+    prepare: prepare.yaml
+  inventory:
+    group_vars:
+      all:
+        file_audit_exclude:
+          - /srv/excluded
+          - /home/*/excluded

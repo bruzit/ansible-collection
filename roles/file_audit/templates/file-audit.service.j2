@@ -1,0 +1,16 @@
+[Unit]
+Description=Report unsafe file permissions and ownership
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/file-audit --journal
+# A dead NFS server can block the scan
+TimeoutStartSec=2h
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+MemoryHigh=256M
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=true
+PrivateNetwork=true
+ProtectSystem=strict

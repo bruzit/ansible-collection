@@ -1,0 +1,53 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Run the audit as the service does
+      ansible.builtin.command: /usr/local/sbin/file-audit --journal
+      register: file_audit_journal
+      changed_when: false
+
+    - name: Run the audit by hand
+      ansible.builtin.command: /usr/local/sbin/file-audit
+      register: file_audit_hand
+      changed_when: false
+
+    - name: Verify the systemd units
+      ansible.builtin.command: systemd-analyze verify /etc/systemd/system/file-audit.service /etc/systemd/system/file-audit.timer
+      register: file_audit_verify
+      changed_when: false
+      failed_when: file_audit_verify.rc != 0 or 'file-audit' in file_audit_verify.stderr
+
+    - name: Assert the findings in the journal
+      ansible.builtin.assert:
+        that:
+          - file_audit_journal.stderr == ''
+          - >-
+            file_audit_journal.stdout_lines | select('match', '<4>') | sort == [
+              '<4>file-access /etc/shells',
+              '<4>suid-unpackaged /opt/suid',
+              '<4>suid-unpackaged below /srv: 1',
+              '<4>unowned below /srv: 1',
+              '<4>world-writable $\'/opt/line\\nbreak\'',
+              '<4>world-writable below /home: 2',
+              '<4>world-writable below /srv: 2',
+            ]
+          - >-
+            file_audit_journal.stdout_lines | last is
+            match('<6>scanned 1 file systems in \d+ s: file-access=1 world-writable=5 unowned=1 suid-unpackaged=2 suid-packaged=[1-9]\d*$')
+
+    - name: Assert every path by hand
+      ansible.builtin.assert:
+        that:
+          - "'world-writable /home/alice/docs/foo' in file_audit_hand.stdout_lines"
+          - "'world-writable /home/alice/docs/bar' in file_audit_hand.stdout_lines"
+          - "'world-writable /srv/writable\\\\ file' in file_audit_hand.stdout_lines"
+
+    - name: Assert the audit changed nothing
+      ansible.builtin.stat:
+        path: /srv/writable file
+      register: file_audit_kept
+      failed_when: file_audit_kept.stat.mode != '0666'
