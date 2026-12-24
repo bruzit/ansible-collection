@@ -9,6 +9,7 @@ argument_specs:
         C(/etc/tmpfiles.d/bruzit-logs.conf), applied on a change, at boot and after each logrotate run, since the
         packaged logrotate rules create C(dpkg.log) and C(alternatives.log) as C(0644). Group C(adm) keeps read access.
         C(/var/log/apt) is closed as a directory, since apt sets C(history.log) back to C(0644) on every run.
+      - Installs logrotate, which minimized Ubuntu lacks.
       - rsyslog keeps the Ubuntu defaults, which already write its files as C(0640) C(syslog:adm).
     options:
       journald_system_max_use:
