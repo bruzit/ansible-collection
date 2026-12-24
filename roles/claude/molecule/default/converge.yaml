@@ -3,6 +3,12 @@
   hosts: all
 
   pre_tasks:
+    - name: Install AppArmor
+      become: true
+      ansible.builtin.apt:
+        name: apparmor
+        state: present
+
     - name: Create Claude Code settings directory
       ansible.builtin.file:
         path: "{{ ansible_facts['env']['HOME'] }}/.claude"

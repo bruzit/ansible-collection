@@ -58,6 +58,53 @@
       - socat
     state: present
 
+- name: Read the kernel state of AppArmor
+  ansible.builtin.slurp:
+    src: /sys/module/apparmor/parameters/enabled
+  register: claude_apparmor
+  failed_when: false
+
+- name: Detect the AppArmor 4.0 ABI
+  ansible.builtin.stat:
+    path: /etc/apparmor.d/abi/4.0
+  register: claude_apparmor_abi
+
+- name: Install the bubblewrap AppArmor profile
+  when: claude_apparmor_abi.stat.exists and (claude_apparmor.content | default('') | b64decode | trim) == 'Y'
+  become: true
+  ansible.builtin.copy:
+    src: bwrap
+    dest: /etc/apparmor.d/bwrap
+    mode: "0644"
+    validate: apparmor_parser -QK %s
+  notify: Reload AppArmor
+
+- name: Detect the bubblewrap AppArmor profile shipped by Ubuntu
+  ansible.builtin.stat:
+    path: /etc/apparmor.d/bwrap-userns-restrict
+  register: claude_apparmor_shipped
+
+# Same profile name as ours; it takes all capabilities from programs in the sandbox, whose nested user namespace then fails
+- name: Disable the bubblewrap AppArmor profile shipped by Ubuntu
+  when:
+    - claude_apparmor_shipped.stat.exists
+    - claude_apparmor_abi.stat.exists
+    - (claude_apparmor.content | default('') | b64decode | trim) == 'Y'
+  become: true
+  block:
+    - name: Create the directory of disabled AppArmor profiles
+      ansible.builtin.file:
+        path: /etc/apparmor.d/disable
+        state: directory
+        mode: "0755"
+
+    - name: Link the shipped profile as disabled
+      ansible.builtin.file:
+        src: /etc/apparmor.d/bwrap-userns-restrict
+        dest: /etc/apparmor.d/disable/bwrap-userns-restrict
+        state: link
+      notify: Reload AppArmor
+
 - name: Install Claude Code voice dependencies
   when: claude_voice
   become: true
