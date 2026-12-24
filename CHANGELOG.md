@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.121.0](https://github.com/bruzit/ansible-collection/compare/v0.120.0...v0.121.0) (2026-12-24)
+
+### Features
+
+* **wifi:** add role joining a wi-fi network via netplan ([12fb7b6](https://github.com/bruzit/ansible-collection/commit/12fb7b64d046a798af80210d6302499a34a5a0f8))
+
 ## [0.120.0](https://github.com/bruzit/ansible-collection/compare/v0.119.1...v0.120.0) (2026-12-24)
 
 ### Features
