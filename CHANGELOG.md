@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.120.0](https://github.com/bruzit/ansible-collection/compare/v0.119.1...v0.120.0) (2026-12-24)
+
+### Features
+
+* **claude:** add apparmor profile for bubblewrap ([f4da2a8](https://github.com/bruzit/ansible-collection/commit/f4da2a85f160a5f812ded404bbeeffcef2e8b8db))
+
 ## [0.119.1](https://github.com/bruzit/ansible-collection/compare/v0.119.0...v0.119.1) (2026-12-24)
 
 ### Bug Fixes
