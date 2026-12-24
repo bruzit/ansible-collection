@@ -1,0 +1,8 @@
+---
+provisioner:
+  inventory:
+    group_vars:
+      all:
+        wifi_interface: wlp1s0
+        wifi_ssid: example-ssid
+        wifi_password: example-password

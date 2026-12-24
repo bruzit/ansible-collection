@@ -1,0 +1,6 @@
+---
+- name: Apply netplan
+  become: true
+  ansible.builtin.command: netplan apply
+  changed_when: true
+  when: wifi_interface in ansible_facts.interfaces | default([])
