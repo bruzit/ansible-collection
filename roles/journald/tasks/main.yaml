@@ -1,4 +1,11 @@
 ---
+# Missing on minimized Ubuntu
+- name: Install logrotate
+  become: true
+  ansible.builtin.apt:
+    name: logrotate
+    state: present
+
 - name: Create the drop-in directories
   become: true
   ansible.builtin.file:
