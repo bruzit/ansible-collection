@@ -20,6 +20,46 @@
       ansible.builtin.command: socat -V
       changed_when: false
 
+    - name: Read the kernel state of AppArmor
+      ansible.builtin.slurp:
+        src: /sys/module/apparmor/parameters/enabled
+      register: claude_apparmor
+      failed_when: false
+
+    - name: Stat the AppArmor 4.0 ABI and the bubblewrap profile
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/apparmor.d/abi/4.0
+        - /etc/apparmor.d/bwrap
+      register: claude_apparmor_stats
+
+    - name: Assert the bubblewrap profile exists when AppArmor runs with the 4.0 ABI
+      ansible.builtin.assert:
+        that: >-
+          claude_apparmor_stats.results[1].stat.exists ==
+          (claude_apparmor_stats.results[0].stat.exists and (claude_apparmor.content | default('') | b64decode | trim) == 'Y')
+
+    - name: Check the bubblewrap profile parses
+      when: claude_apparmor_stats.results[1].stat.exists
+      become: true
+      ansible.builtin.command: apparmor_parser -QK /etc/apparmor.d/bwrap
+      changed_when: false
+
+    - name: Stat the shipped bubblewrap profile and its disabling link
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - /etc/apparmor.d/bwrap-userns-restrict
+        - /etc/apparmor.d/disable/bwrap-userns-restrict
+      register: claude_apparmor_shipped
+
+    - name: Assert the shipped bubblewrap profile is disabled where ours is installed
+      ansible.builtin.assert:
+        that: >-
+          claude_apparmor_shipped.results[1].stat.exists ==
+          (claude_apparmor_shipped.results[0].stat.exists and claude_apparmor_stats.results[1].stat.exists)
+
     - name: Check SoX has PulseAudio support
       ansible.builtin.shell: set -o pipefail && sox -h | grep -w pulseaudio
       args:
