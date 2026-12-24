@@ -1,0 +1,22 @@
+---
+argument_specs:
+  main:
+    short_description: Wi-Fi client on one interface via netplan, networkd backend.
+    description:
+      - Writes C(/etc/netplan/60-bruzit-wifi.yaml), mode C(0600), with one WPA-Personal network and DHCP; the interface is optional at boot.
+      - C(netplan apply) runs only where O(wifi_interface) exists; elsewhere only the file is written.
+      - Netplan files written by others, e.g. the installer, are left alone.
+    options:
+      wifi_interface:
+        type: str
+        required: true
+        description: Wi-Fi interface, e.g. C(wlp1s0).
+      wifi_ssid:
+        type: str
+        required: true
+        description: Network name.
+      wifi_password:
+        type: str
+        required: true
+        no_log: true
+        description: WPA passphrase, e.g. from an environment lookup.

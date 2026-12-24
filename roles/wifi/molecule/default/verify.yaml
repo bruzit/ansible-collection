@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Stat the netplan file
+      ansible.builtin.stat:
+        path: /etc/netplan/60-bruzit-wifi.yaml
+      register: wifi_file
+
+    - name: Check the netplan file is private
+      ansible.builtin.assert:
+        that: wifi_file.stat.mode == '0600'
+
+    # Fails on a file netplan cannot parse; netplan generate needs a running systemd on 26.04
+    - name: Read the access points
+      ansible.builtin.command: netplan get network.wifis.wlp1s0.access-points
+      register: wifi_access_points
+      changed_when: false
+
+    - name: Check the access point
+      ansible.builtin.assert:
+        that: "'example-ssid' in wifi_access_points.stdout"
