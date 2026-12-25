@@ -1,0 +1,16 @@
+---
+# RFC 7748 6.1 test vectors
+wireguard_alice:
+  private_key: dwdtCnMYpX08FsFyUbJmRd9ML4frwJkqsXf7pR25LCo=  # gitleaks:allow
+  public_key: hSDwCYkwp1R0i33ctD73Wg2/Og0mOBr066SpjqqbTmo=
+wireguard_bob:
+  private_key: XasIfmJKikt54X+Lg4AO5m87sSkmGLb9HC+LJ/+I4Os=  # gitleaks:allow
+  public_key: 3p7bfXt9wbTTW2HC7OQ1Nz+DQ8hbeGdNrfx+FG+IK08=
+
+wireguard_address: 198.51.100.2/32
+wireguard_peers:
+  - name: hub
+    public_key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    preshared_key: BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA=
+    allowed_ips: [198.51.100.0/24]
+    endpoint: 192.0.2.1

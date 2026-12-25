@@ -1,0 +1,11 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+
+  vars_files:
+    - vars/wireguard.yaml
+
+  roles:
+    - role: wireguard
+      wireguard_private_key: "{{ wireguard_alice.private_key }}"

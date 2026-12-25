@@ -1,0 +1,64 @@
+---
+- name: Change the key of an active tunnel
+  hosts: all
+  become: true
+
+  vars_files:
+    - vars/wireguard.yaml
+
+  pre_tasks:
+    - name: Read the public key of wg0 before
+      ansible.builtin.command: wg show wg0 public-key
+      register: wireguard_before
+      changed_when: false
+
+  roles:
+    - role: wireguard
+      wireguard_private_key: "{{ wireguard_bob.private_key }}"
+
+  post_tasks:
+    - name: Read the public key of wg0 after
+      ansible.builtin.command: wg show wg0 public-key
+      register: wireguard_after
+      changed_when: false
+
+    - name: Assert wg0 changed to the new key
+      ansible.builtin.assert:
+        that:
+          - wireguard_before.stdout == wireguard_alice.public_key
+          - wireguard_after.stdout == wireguard_bob.public_key
+
+- name: Change the key of a stopped tunnel
+  hosts: all
+  become: true
+
+  vars_files:
+    - vars/wireguard.yaml
+
+  pre_tasks:
+    - name: Stop the tunnel
+      ansible.builtin.systemd_service:
+        name: wg-quick@wg0
+        state: stopped
+
+  roles:
+    - role: wireguard
+      wireguard_private_key: "{{ wireguard_alice.private_key }}"
+      wireguard_autostart: false
+
+  post_tasks:
+    - name: Read the installed public key
+      ansible.builtin.shell: wg pubkey </etc/wireguard/wg0.key
+      register: wireguard_installed
+      changed_when: false
+
+    - name: Read the wg-quick@wg0 state
+      ansible.builtin.systemd_service:
+        name: wg-quick@wg0
+      register: wireguard_stopped
+
+    - name: Assert the new key is installed and the tunnel stays stopped
+      ansible.builtin.assert:
+        that:
+          - wireguard_installed.stdout == wireguard_alice.public_key
+          - wireguard_stopped.status.ActiveState == 'inactive'

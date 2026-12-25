@@ -1,0 +1,12 @@
+---
+- name: Prepare the VM
+  ansible.builtin.import_playbook: ../../../../.config/molecule/prepare-vm.yaml
+
+- name: Prepare the package index
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Update the package index
+      ansible.builtin.apt:
+        update_cache: true
