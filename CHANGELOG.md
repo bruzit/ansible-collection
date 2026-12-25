@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.122.1](https://github.com/bruzit/ansible-collection/compare/v0.122.0...v0.122.1) (2026-12-25)
+
+### Bug Fixes
+
+* **wireguard:** restart the active tunnel after a change ([151c576](https://github.com/bruzit/ansible-collection/commit/151c5763cdff5df4962d71673d82fc24cd629e57))
+
 ## [0.122.0](https://github.com/bruzit/ansible-collection/compare/v0.121.0...v0.122.0) (2026-12-25)
 
 ### Features
