@@ -1,6 +1,11 @@
 ---
-- name: Gather service facts
-  ansible.builtin.service_facts:
+# wg-quick@ is a oneshot unit: active (exited), which service_facts reports as stopped
+- name: Read the wg-quick@wg0 state
+  become: true
+  ansible.builtin.systemd_service:
+    name: wg-quick@wg0
+  register: wireguard_service
+  when: wireguard_systemd.stat.exists
   listen: Restart WireGuard
 
 - name: Restart wg-quick@wg0
@@ -8,5 +13,5 @@
   ansible.builtin.systemd_service:
     name: wg-quick@wg0
     state: restarted
-  when: ansible_facts.services['wg-quick@wg0.service'].state | default('') == 'running'
+  when: wireguard_service.status.ActiveState | default('') == 'active'
   listen: Restart WireGuard
