@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.124.0](https://github.com/bruzit/ansible-collection/compare/v0.123.1...v0.124.0) (2026-12-25)
+
+### Features
+
+* **kodi:** log to the journal ([7ddabf2](https://github.com/bruzit/ansible-collection/commit/7ddabf25d1b8acaf1abd541794d562cec11b09c6))
+
 ## [0.123.1](https://github.com/bruzit/ansible-collection/compare/v0.123.0...v0.123.1) (2026-12-25)
 
 ### Bug Fixes
