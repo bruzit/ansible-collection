@@ -40,7 +40,7 @@
       StandardInput=tty
       StandardOutput=journal
       Environment=KODI_AE_SINK=ALSA
-      ExecStart=/usr/bin/kodi --standalone --windowing=gbm
+      ExecStart=/usr/bin/kodi --standalone --windowing=gbm --logging=console
       Restart=always
       RestartSec=5
 
