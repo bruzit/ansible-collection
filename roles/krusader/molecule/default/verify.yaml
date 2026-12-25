@@ -25,3 +25,11 @@
       ansible.builtin.assert:
         that:
           - "'krusader' in krusader_output.stdout"
+
+    # The wizard blocks before Krusader writes its configuration
+    - name: Check Krusader starts without the first-run wizard
+      ansible.builtin.shell: timeout 15 krusader; grep '^Version=' "$XDG_CONFIG_HOME/krusaderrc"
+      environment:
+        QT_QPA_PLATFORM: offscreen
+        XDG_CONFIG_HOME: /tmp/krusader-first-run
+      changed_when: false

@@ -4,3 +4,17 @@
   ansible.builtin.apt:
     name: krusader
     state: present
+
+- name: Skip the first-run wizard of Krusader
+  become: true
+  ansible.builtin.copy:
+    dest: /etc/xdg/krusaderrc
+    owner: root
+    group: root
+    mode: "0644"
+    # Only the wizard fills Supported Packers; without it Krusader opens and packs no archive
+    content: |
+      First Time=false
+
+      [Archives]
+      Supported Packers=tar,gzip,bzip2,lzma,xz,unzip,zip,cbz,cpio,dpkg,7z
