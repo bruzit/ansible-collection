@@ -1,0 +1,15 @@
+---
+- name: Prepare the VM
+  ansible.builtin.import_playbook: ../../../../.config/molecule/prepare-vm.yaml
+
+- name: Prepare the sysctl leftover of the live ISO
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Turn the user namespace restriction off
+      ansible.builtin.copy:
+        content: |
+          kernel.apparmor_restrict_unprivileged_userns = 0
+        dest: /etc/sysctl.d/20-apparmor.conf
+        mode: "0644"

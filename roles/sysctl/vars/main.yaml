@@ -4,6 +4,7 @@ sysctl_hardening:
   fs.protected_symlinks: 1
   fs.suid_dumpable: 0
   kernel.apparmor_restrict_unprivileged_unconfined: 1
+  kernel.apparmor_restrict_unprivileged_userns: 1
   # Limits don't stop dumps: root and services are not under pam_limits, containerd and k3s set LimitCORE=infinity
   kernel.core_pattern: "|/bin/false"
   kernel.dmesg_restrict: 1
