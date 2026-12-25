@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.123.0](https://github.com/bruzit/ansible-collection/compare/v0.122.1...v0.123.0) (2026-12-25)
+
+### Features
+
+* **krusader:** skip the first-run wizard ([bebb08b](https://github.com/bruzit/ansible-collection/commit/bebb08badc9bfdb87e085ba355cca60204e34583))
+
 ## [0.122.1](https://github.com/bruzit/ansible-collection/compare/v0.122.0...v0.122.1) (2026-12-25)
 
 ### Bug Fixes
