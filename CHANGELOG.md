@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.122.0](https://github.com/bruzit/ansible-collection/compare/v0.121.0...v0.122.0) (2026-12-25)
+
+### Features
+
+* **sysctl:** restrict unprivileged user namespaces ([fdae5f4](https://github.com/bruzit/ansible-collection/commit/fdae5f41bdc5433d1e7a4df00862a2e8f13f66f3))
+
 ## [0.121.0](https://github.com/bruzit/ansible-collection/compare/v0.120.0...v0.121.0) (2026-12-24)
 
 ### Features
