@@ -78,7 +78,7 @@
           - ansible_facts.getent_passwd['kodi'][4] == '/var/lib/kodi'
           - ansible_facts.getent_passwd['kodi'][5] == '/usr/sbin/nologin'
           - kodi_groups.stdout.split() | sort == ['audio', 'input', 'kodi', 'render', 'video']
-          - "'ExecStart=/usr/bin/kodi --standalone --windowing=gbm' in (kodi_unit.content | b64decode)"
+          - "'ExecStart=/usr/bin/kodi --standalone --windowing=gbm --logging=console' in (kodi_unit.content | b64decode)"
           - "'TTYPath=/dev/tty1' in (kodi_unit.content | b64decode)"
           - "'PAMName=login' in (kodi_unit.content | b64decode)"
           - kodi_enabled.stdout == 'enabled'
