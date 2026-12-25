@@ -24,6 +24,7 @@
         that:
           - sysctl_expected | difference(item.stdout_lines) == []
           - "'kernel.apparmor_restrict_unprivileged_unconfined = 0' not in item.stdout_lines"
+          - "'kernel.apparmor_restrict_unprivileged_userns = 0' not in item.stdout_lines"
       loop:
         - "{{ sysctl_live }}"
         - "{{ sysctl_boot }}"
