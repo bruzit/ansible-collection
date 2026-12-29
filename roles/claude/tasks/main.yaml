@@ -114,20 +114,26 @@
       - libsox-fmt-pulse
     state: present
 
-- name: Install Claude Code status line script
-  when: claude_statusline_src is not none
-  block:
-    - name: Create Claude Code directory
-      ansible.builtin.file:
-        path: "{{ ansible_facts['env']['HOME'] }}/.claude"
-        state: directory
-        mode: "0700"
+- name: Create Claude Code directory
+  when: claude_statusline_src is not none or claude_memory_src is not none
+  ansible.builtin.file:
+    path: "{{ ansible_facts['env']['HOME'] }}/.claude"
+    state: directory
+    mode: "0700"
 
-    - name: Copy Claude Code status line script
-      ansible.builtin.copy:
-        src: "{{ claude_statusline_src }}"
-        dest: "{{ ansible_facts['env']['HOME'] }}/.claude/statusline"
-        mode: "0755"
+- name: Copy Claude Code status line script
+  when: claude_statusline_src is not none
+  ansible.builtin.copy:
+    src: "{{ claude_statusline_src }}"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.claude/statusline"
+    mode: "0755"
+
+- name: Copy Claude Code user instructions
+  when: claude_memory_src is not none
+  ansible.builtin.copy:
+    src: "{{ claude_memory_src }}"
+    dest: "{{ ansible_facts['env']['HOME'] }}/.claude/CLAUDE.md"
+    mode: "0600"
 
 - name: Merge Claude Code user settings
   ansible.builtin.include_tasks: settings.yaml
