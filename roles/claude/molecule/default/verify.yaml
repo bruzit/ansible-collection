@@ -76,6 +76,16 @@
         path: "{{ ansible_facts['env']['HOME'] }}/.claude/statusline"
       register: claude_statusline_stat
 
+    - name: Read Claude Code user instructions
+      ansible.builtin.slurp:
+        src: "{{ ansible_facts['env']['HOME'] }}/.claude/CLAUDE.md"
+      register: claude_memory
+
+    - name: Stat Claude Code user instructions
+      ansible.builtin.stat:
+        path: "{{ ansible_facts['env']['HOME'] }}/.claude/CLAUDE.md"
+      register: claude_memory_stat
+
     - name: Read Claude Code global config
       ansible.builtin.slurp:
         src: "{{ ansible_facts['env']['HOME'] }}/.claude.json"
@@ -112,6 +122,8 @@
           - claude_project_local_settings_stat.stat.mode == '0600'
           - claude_plugins.stdout | from_json | selectattr('id', '==', 'demo@demo-marketplace') | selectattr('enabled') | length == 1
           - claude_statusline_stat.stat.mode == '0755'
+          - claude_memory_stat.stat.mode == '0600'
+          - claude_memory.content == lookup('ansible.builtin.file', 'memory.md', rstrip=false) | b64encode
           - "user_settings.statusLine == {'refreshInterval': 60, 'type': 'command', 'command': '~/.claude/statusline'}"
           - "'defaultToAgentsView' not in user_settings"
 

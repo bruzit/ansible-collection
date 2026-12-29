@@ -87,6 +87,7 @@
         - "{{ ansible_facts['env']['HOME'] }}/foo"
       claude_voice: true
       claude_statusline_src: "{{ playbook_dir }}/statusline"
+      claude_memory_src: "{{ playbook_dir }}/memory.md"
       claude_settings:
         statusLine:
           refreshInterval: 60
