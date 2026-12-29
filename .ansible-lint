@@ -1,4 +1,6 @@
 ---
+# Online mode resolves dependencies on Ansible Galaxy
+offline: true
 skip_list:
   # ansible-lint lags behind ansible-core releases and rejects the current floor
   - meta-runtime[unsupported-version]

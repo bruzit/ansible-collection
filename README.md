@@ -244,12 +244,14 @@ Add to `requirements.yaml`:
 ---
 collections:
   - name: git+https://github.com/bruzit/ansible-collection.git,v0
+  - name: git+https://github.com/ansible-collections/community.general.git
+  - name: git+https://github.com/ansible-collections/ansible.posix.git
 ```
 
-Install the collection:
+Install the collections:
 
 ```shell
-ansible-galaxy collection install -r requirements.yaml
+ansible-galaxy collection install --no-deps -r requirements.yaml
 ```
 
 ## Usage
@@ -281,11 +283,11 @@ Update the Roles and Behaviour by Environment tables when a role is added, chang
 
 ## Development
 
-Build and install the working tree:
+Install the dependencies and the working tree; repeat the second command after each change, Molecule and ansible-lint don't:
 
 ```shell
-GALAXY_BUILD_OUTPUT=$(ansible-galaxy collection build --force)
-ansible-galaxy collection install --force "${GALAXY_BUILD_OUTPUT##* }"
+ansible-galaxy collection install --no-deps -r requirements.yaml
+ansible-galaxy collection install --no-deps --force .
 ```
 
 ## Testing

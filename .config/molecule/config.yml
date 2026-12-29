@@ -1,4 +1,7 @@
 ---
+# Prerun resolves dependencies on Ansible Galaxy
+prerun: false
+
 dependency:
   name: galaxy
 

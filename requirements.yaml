@@ -1,4 +1,5 @@
 ---
 collections:
-  - name: community.general
-  - name: ansible.posix
+  - name: git+https://github.com/ansible-collections/community.general.git,14.1.0
+  - name: git+https://github.com/ansible-collections/ansible.posix.git,2.2.2
+  - name: git+https://github.com/ansible-collections/community.docker.git,5.4.2
