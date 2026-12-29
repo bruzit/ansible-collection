@@ -78,7 +78,9 @@ jobs:
           docker
 
       - name: Install Ansible collections
-        run: ansible-galaxy collection install -r requirements.yaml
+        run: |
+          ansible-galaxy collection install --no-deps -r requirements.yaml
+          ansible-galaxy collection install --no-deps --force .
 
       - name: Run Molecule
         working-directory: roles/${{ matrix.role }}
@@ -120,14 +122,10 @@ jobs:
       - name: Install Ansible and Molecule
         run: pip install "ansible-core~=${{ matrix.core }}.0" molecule "molecule-plugins[docker]"
 
-      - name: Cache Ansible collections  # zizmor: ignore[cache-poisoning] written only by this repository's own runs; nothing is published
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.ansible/collections
-          key: ansible-collections-${{ hashFiles('requirements.yaml') }}
-
       - name: Install Ansible collections
-        run: ansible-galaxy collection install -r requirements.yaml
+        run: |
+          ansible-galaxy collection install --no-deps -r requirements.yaml
+          ansible-galaxy collection install --no-deps --force .
 
       - name: Compute cache week
         id: cache-week
