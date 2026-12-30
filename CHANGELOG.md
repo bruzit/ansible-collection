@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.127.0](https://github.com/bruzit/ansible-collection/compare/v0.126.0...v0.127.0) (2026-12-30)
+
+### Features
+
+* add molecule role ([0e793c6](https://github.com/bruzit/ansible-collection/commit/0e793c6390faaa7bd77e43e70064e25bbc9f497c))
+
 ## [0.126.0](https://github.com/bruzit/ansible-collection/compare/v0.125.0...v0.126.0) (2026-12-30)
 
 ### Features
