@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.128.0](https://github.com/bruzit/ansible-collection/compare/v0.127.0...v0.128.0) (2026-12-30)
+
+### Features
+
+* set widelands options and add-ons of a user ([b736d0d](https://github.com/bruzit/ansible-collection/commit/b736d0d56f2e001cea12efda17e84905895c51af))
+
 ## [0.127.0](https://github.com/bruzit/ansible-collection/compare/v0.126.0...v0.127.0) (2026-12-30)
 
 ### Features
