@@ -1,0 +1,13 @@
+---
+argument_specs:
+  main:
+    short_description: Install Widelands via Flatpak, optionally with the settings and add-ons of one user.
+    description:
+      - Sets only the options and add-ons in C(vars/main.yaml); all other settings stay unmanaged.
+      - Installs missing add-ons from the upstream repository; the game upgrades them. Other add-ons stay as they are.
+      - Leaves the settings alone while the user runs the game, which rewrites them on exit; the next run sets them.
+    options:
+      widelands_user:
+        type: str
+        default: ""
+        description: User who receives the settings and add-ons; empty for none.

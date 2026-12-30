@@ -1,0 +1,18 @@
+---
+widelands_home: ~/.var/app/org.widelands.Widelands/.widelands
+widelands_addons:
+  - formerly_official_maps.wad
+  - no-stats-till-spied.wad
+  - perma-resi.wad
+  - stronger-trading-outpost.wad
+  - royal.wad
+  - pioneer-post.wad
+  - boss-village.wad
+  - basic-outpost.wad
+widelands_options:
+  maximized: "true"
+  dock_windows_to_edges: "true"
+  panel_snap_distance: "10"
+  border_snap_distance: "10"
+  # Bit mask of the New Games tab, all six boxes on
+  display_flags: "111"

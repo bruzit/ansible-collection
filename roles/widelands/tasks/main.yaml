@@ -11,3 +11,7 @@
   community.general.flatpak:
     name: org.widelands.Widelands
     state: present
+
+- name: Set up the game of the user
+  ansible.builtin.include_tasks: user.yaml
+  when: widelands_user | length > 0

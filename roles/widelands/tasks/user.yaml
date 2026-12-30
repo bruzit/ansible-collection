@@ -1,0 +1,116 @@
+---
+- name: Install git
+  become: true
+  ansible.builtin.apt:
+    name: git
+    state: present
+
+- name: Create the add-on directory
+  become: true
+  become_user: "{{ widelands_user }}"
+  ansible.builtin.file:
+    path: "{{ widelands_home }}/addons"
+    state: directory
+    mode: "0755"
+
+- name: Stat the add-ons
+  become: true
+  become_user: "{{ widelands_user }}"
+  ansible.builtin.stat:
+    path: "{{ widelands_home }}/addons/{{ item }}/addon"
+  register: widelands_addon_stat
+  loop: "{{ widelands_addons }}"
+
+- name: Install the missing add-ons
+  become: true
+  become_user: "{{ widelands_user }}"
+  when:
+    - widelands_missing | length > 0
+    - not ansible_check_mode
+  vars:
+    widelands_missing: "{{ widelands_addon_stat.results | rejectattr('stat.exists') | map(attribute='item') | list }}"
+  block:
+    - name: Create a temporary directory
+      ansible.builtin.tempfile:
+        state: directory
+      register: widelands_tmp
+
+    # The repository is over 1 GB, ansible.builtin.git cannot fetch a part of it
+    - name: Clone the add-on repository without content
+      ansible.builtin.command:
+        argv:
+          - git
+          - clone
+          - --quiet
+          - --depth=1
+          - --filter=blob:none
+          - --sparse
+          - https://github.com/widelands/wl_addons_server
+          - "{{ widelands_tmp.path }}/repository"
+      register: widelands_clone
+      until: widelands_clone is succeeded
+      retries: 3
+      delay: 5
+      changed_when: true
+
+    - name: Fetch the missing add-ons
+      ansible.builtin.command:
+        argv: "{{ ['git', 'sparse-checkout', 'set'] + (widelands_missing | map('regex_replace', '^', 'addons/') | list) }}"
+        chdir: "{{ widelands_tmp.path }}/repository"
+      register: widelands_fetch
+      until: widelands_fetch is succeeded
+      retries: 3
+      delay: 5
+      changed_when: true
+
+    - name: Copy the missing add-ons
+      ansible.builtin.copy:
+        src: "{{ widelands_tmp.path }}/repository/addons/{{ item }}"
+        dest: "{{ widelands_home }}/addons/"
+        remote_src: true
+        mode: preserve
+      loop: "{{ widelands_missing }}"
+
+  always:
+    - name: Remove the temporary directory
+      ansible.builtin.file:
+        path: "{{ widelands_tmp.path }}"
+        state: absent
+      when: widelands_tmp.path is defined
+
+- name: Detect the running game
+  ansible.builtin.command:
+    argv: [pgrep, -x, -u, "{{ widelands_user }}", widelands]
+  register: widelands_running
+  changed_when: false
+  failed_when: widelands_running.rc > 1
+  check_mode: false
+
+- name: Read the settings
+  become: true
+  become_user: "{{ widelands_user }}"
+  ansible.builtin.slurp:
+    src: "{{ widelands_home }}/config"
+  register: widelands_config
+  failed_when: false
+
+- name: Set the options and enable the add-ons
+  become: true
+  become_user: "{{ widelands_user }}"
+  community.general.ini_file:
+    path: "{{ widelands_home }}/config"
+    section: global
+    option: "{{ item.key }}"
+    value: '"{{ item.value }}"'
+    no_extra_spaces: true
+    mode: "0644"
+  loop: "{{ widelands_options | combine({'addons': (widelands_kept + widelands_wanted) | join(',')}) | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: widelands_running.rc == 1
+  vars:
+    widelands_wanted: "{{ widelands_addons | map('regex_replace', '$', ':true') | list }}"
+    widelands_current: >-
+      {{ (widelands_config.content | default('') | b64decode | regex_findall('(?m)^addons="(.*)"$') | first | default('')).split(',') }}
+    widelands_kept: >-
+      {{ widelands_current | select | reject('in', widelands_wanted + (widelands_addons | map('regex_replace', '$', ':false') | list)) | list }}
