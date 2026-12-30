@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.125.0](https://github.com/bruzit/ansible-collection/compare/v0.124.1...v0.125.0) (2026-12-30)
+
+### Features
+
+* **claude:** install user instructions ([bd18522](https://github.com/bruzit/ansible-collection/commit/bd185221f446403611950223269ec3ca0250ba0b))
+
 ## [0.124.1](https://github.com/bruzit/ansible-collection/compare/v0.124.0...v0.124.1) (2026-12-30)
 
 ### Bug Fixes
