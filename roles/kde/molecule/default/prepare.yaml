@@ -12,6 +12,11 @@
         name: "{{ 'libkf5config-bin' if ansible_facts['distribution_version'] is version('26.04', '<') else 'libkf6config-bin' }}"
         state: present
 
+    - name: Install systemd
+      ansible.builtin.apt:
+        name: systemd
+        state: present
+
     - name: Create the user config directory
       ansible.builtin.file:
         path: /root/.config

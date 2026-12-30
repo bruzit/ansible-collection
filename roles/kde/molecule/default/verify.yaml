@@ -59,6 +59,17 @@
           AutomountOnPlugin=false
           AutomountUnknownDevices=false
 
+    - name: Verify the display re-detection unit
+      ansible.builtin.command: systemd-analyze verify /etc/systemd/system/nvidia-redetect.service
+      register: kde_verify_redetect
+      changed_when: false
+      failed_when: kde_verify_redetect.rc != 0 or 'nvidia-redetect' in kde_verify_redetect.stderr
+
+    - name: Check the display re-detection is enabled
+      ansible.builtin.command:
+        argv: [systemctl, is-enabled, nvidia-redetect]
+      changed_when: false
+
     - name: Create the user config directory
       ansible.builtin.file:
         path: /root/.config
