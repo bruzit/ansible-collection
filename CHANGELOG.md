@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.126.0](https://github.com/bruzit/ansible-collection/compare/v0.125.0...v0.126.0) (2026-12-30)
+
+### Features
+
+* **kde:** re-detect nvidia displays after resume ([5137e91](https://github.com/bruzit/ansible-collection/commit/5137e91b189a72aefa58af767ff56e0a3810f9da))
+
 ## [0.125.0](https://github.com/bruzit/ansible-collection/compare/v0.124.1...v0.125.0) (2026-12-30)
 
 ### Features
