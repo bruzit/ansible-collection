@@ -13,3 +13,48 @@
       ansible.builtin.assert:
         that:
           - "'org.widelands.Widelands' in widelands_flatpak_apps.stdout"
+
+    - name: Read the settings
+      ansible.builtin.slurp:
+        src: /home/alice/.var/app/org.widelands.Widelands/.widelands/config
+      register: widelands_config
+
+    - name: Assert the settings
+      ansible.builtin.assert:
+        that: widelands_config.content | b64decode == widelands_expected
+      vars:
+        widelands_expected: |
+          [global]
+          display_flags="111"
+          edge_scrolling="true"
+          addons="foo.wad:true,formerly_official_maps.wad:true,no-stats-till-spied.wad:true,perma-resi.wad:true,stronger-trading-outpost.wad:true,royal.wad:true,pioneer-post.wad:true,boss-village.wad:true,basic-outpost.wad:true"
+          maximized="true"
+          dock_windows_to_edges="true"
+          panel_snap_distance="10"
+          border_snap_distance="10"
+
+          [sound]
+          volume_music="0"
+
+    - name: Stat the add-ons
+      ansible.builtin.stat:
+        path: "/home/alice/.var/app/org.widelands.Widelands/.widelands/addons/{{ item }}.wad/addon"
+      register: widelands_addons
+      loop:
+        - formerly_official_maps
+        - no-stats-till-spied
+        - perma-resi
+        - stronger-trading-outpost
+        - royal
+        - pioneer-post
+        - boss-village
+        - basic-outpost
+
+    - name: Assert the add-ons belong to the user
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.pw_name == 'alice'
+      loop: "{{ widelands_addons.results }}"
+      loop_control:
+        label: "{{ item.item }}"

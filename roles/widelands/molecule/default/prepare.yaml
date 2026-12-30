@@ -1,0 +1,43 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: ../../../../.config/molecule/prepare.yaml
+
+- name: Seed the user
+  hosts: all
+
+  tasks:
+    - name: Install acl and procps
+      become: true
+      ansible.builtin.apt:
+        name:
+          - acl
+          - procps
+        state: present
+
+    - name: Create the user
+      become: true
+      ansible.builtin.user:
+        name: alice
+
+    - name: Create the game directory
+      become: true
+      become_user: alice
+      ansible.builtin.file:
+        path: ~/.var/app/org.widelands.Widelands/.widelands
+        state: directory
+        mode: "0755"
+
+    - name: Seed a drifted option, a disabled add-on, another add-on and an unmanaged option
+      become: true
+      become_user: alice
+      ansible.builtin.copy:
+        dest: ~/.var/app/org.widelands.Widelands/.widelands/config
+        content: |
+          [global]
+          display_flags="44"
+          edge_scrolling="true"
+          addons="foo.wad:true,royal.wad:false"
+
+          [sound]
+          volume_music="0"
+        mode: "0644"

@@ -13,3 +13,6 @@ provisioner:
     group_vars:
       all:
         nftables_enabled: false
+        widelands_user: alice
+  playbooks:
+    prepare: prepare.yaml
