@@ -1,0 +1,5 @@
+---
+platforms:
+  - name: ubuntu-26
+    image: docker.io/library/ubuntu:26.04
+    pre_build_image: true

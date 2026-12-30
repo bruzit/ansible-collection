@@ -1,0 +1,4 @@
+---
+argument_specs:
+  main:
+    short_description: Install Molecule with the Docker driver and ansible-lint for the connecting user.

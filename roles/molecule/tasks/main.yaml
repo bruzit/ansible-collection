@@ -1,0 +1,31 @@
+---
+- name: Install pipx and the Docker SDK for Python
+  become: true
+  ansible.builtin.apt:
+    name:
+      - pipx
+      # The Docker modules run with the Python of ansible-core from apt, not of the pipx environment
+      - python3-docker
+    state: present
+  register: molecule_packages
+
+# Check mode has no pipx on a fresh host, and no Molecule to extend before its first install
+- name: Install Molecule and ansible-lint
+  when: not (ansible_check_mode and molecule_packages is changed)
+  block:
+    - name: Install or upgrade Molecule and ansible-lint
+      community.general.pipx:
+        name: "{{ item }}"
+        state: latest
+        include_injected: true
+      loop:
+        - molecule
+        - ansible-lint
+      register: molecule_apps
+
+    - name: Add the Docker driver to Molecule
+      community.general.pipx:
+        name: molecule
+        state: inject
+        inject_packages: ["molecule-plugins[docker]"]
+      when: not (ansible_check_mode and molecule_apps is changed)

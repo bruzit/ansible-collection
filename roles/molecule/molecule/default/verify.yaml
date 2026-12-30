@@ -1,0 +1,25 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: true
+
+  tasks:
+    - name: List the Molecule drivers
+      ansible.builtin.command: "{{ ansible_facts['env']['HOME'] }}/.local/bin/molecule drivers"
+      register: molecule_drivers
+      changed_when: false
+
+    - name: Check ansible-lint runs
+      ansible.builtin.command: "{{ ansible_facts['env']['HOME'] }}/.local/bin/ansible-lint --version"
+      register: molecule_lint
+      changed_when: false
+
+    - name: Import the Docker SDK with the system Python
+      ansible.builtin.command: /usr/bin/python3 -c 'import docker, requests'
+      changed_when: false
+
+    - name: Assert the Docker driver and ansible-lint are there
+      ansible.builtin.assert:
+        that:
+          - "'docker' in molecule_drivers.stdout"
+          - molecule_lint.stdout is match('ansible-lint ')
