@@ -1,0 +1,17 @@
+---
+provisioner:
+  inventory:
+    group_vars:
+      all:
+        countersign_users:
+          - name: alice
+            config:
+              env-write:
+                paths:
+                  - /home/alice/foo/.env*
+              file-write:
+                paths:
+                  - /home/alice/foo/*.key
+          - name: bob
+  playbooks:
+    prepare: prepare.yaml

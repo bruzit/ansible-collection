@@ -1,0 +1,61 @@
+---
+- name: Install countersign for {{ countersign_user.name }}
+  become: true
+  become_user: "{{ countersign_user.name }}"
+  block:
+    - name: Look for a claude-tools clone of {{ countersign_user.name }}
+      ansible.builtin.stat:
+        path: "{{ countersign_clone }}/.git"
+      register: countersign_git
+
+    # ansible.builtin.git overwrites untracked files and leaves commits of a detached HEAD without a reference
+    - name: Refuse local changes in the claude-tools clone of {{ countersign_user.name }}
+      ansible.builtin.command:  # noqa: command-instead-of-module
+        argv: "{{ ['git', '-C', countersign_clone] + item }}"
+      when: countersign_git.stat.exists
+      register: countersign_changes
+      changed_when: false
+      failed_when: countersign_changes.rc != 0 or countersign_changes.stdout | length > 0
+      check_mode: false
+      loop:
+        - [status, --porcelain]
+        - [log, --oneline, HEAD, --not, --branches, --remotes, --tags]
+      loop_control:
+        label: "{{ item | first }}"
+
+    - name: Clone claude-tools for {{ countersign_user.name }}
+      ansible.builtin.git:
+        repo: "{{ countersign_repository }}"
+        dest: "{{ countersign_clone }}"
+        version: v0
+        # Without the plus git refuses to move the local tag
+        refspec: +refs/tags/v0:refs/tags/v0
+      register: countersign_cloned
+
+    - name: Create the command directory of {{ countersign_user.name }}
+      ansible.builtin.file:
+        path: ~/.local/bin
+        state: directory
+        mode: "0755"
+
+    - name: Link countersign for {{ countersign_user.name }}
+      ansible.builtin.file:
+        src: "{{ countersign_clone }}/scripts/countersign/countersign"
+        dest: ~/.local/bin/countersign
+        state: link
+      when: not ansible_check_mode or countersign_cloned is not changed
+
+    - name: Write the countersign config of {{ countersign_user.name }}
+      when: countersign_user.config is defined
+      block:
+        - name: Create the countersign config directory of {{ countersign_user.name }}
+          ansible.builtin.file:
+            path: ~/.config/countersign
+            state: directory
+            mode: "0700"
+
+        - name: Write the countersign config file of {{ countersign_user.name }}
+          ansible.builtin.copy:
+            content: "{{ countersign_user.config | to_nice_yaml(indent=2, sort_keys=false) }}"
+            dest: ~/.config/countersign/config.yaml
+            mode: "0600"

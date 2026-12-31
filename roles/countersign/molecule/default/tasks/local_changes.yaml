@@ -1,0 +1,49 @@
+---
+- name: Make {{ change.name }}
+  become: true
+  become_user: carol
+  ansible.builtin.shell:  # noqa: command-instead-of-shell
+    cmd: "{{ change.make }}"
+    chdir: ~/.local/share/claude-tools
+  changed_when: true
+
+- name: Read the clone with {{ change.name }}
+  become: true
+  become_user: carol
+  ansible.builtin.shell: &clone_state
+    cmd: git rev-parse HEAD v0 && git remote -v && git status --porcelain && cat README.md foo 2>&1
+    chdir: ~/.local/share/claude-tools
+  register: countersign_before
+  changed_when: false
+  failed_when: false
+
+- name: Refuse {{ change.name }}
+  ansible.builtin.include_tasks: refused.yaml
+  vars:
+    refused_case: "{{ change.name }}"
+    refused_users:
+      - name: carol
+    refused_task: Refuse local changes
+    refused_message: "{{ change.message }}"
+
+- name: Read the clone after the refusal of {{ change.name }}
+  become: true
+  become_user: carol
+  ansible.builtin.shell: *clone_state
+  register: countersign_after
+  changed_when: false
+  failed_when: false
+
+- name: Assert the clone is unchanged with {{ change.name }}
+  ansible.builtin.assert:
+    that:
+      - countersign_before.stdout_lines | length > 3
+      - countersign_after.stdout == countersign_before.stdout
+
+- name: Undo {{ change.name }}
+  become: true
+  become_user: carol
+  ansible.builtin.shell:  # noqa: command-instead-of-module
+    cmd: git reset -q --hard v0 && git clean -qfd
+    chdir: ~/.local/share/claude-tools
+  changed_when: true

@@ -1,0 +1,20 @@
+---
+- name: Expect the role to refuse {{ refused_case }}
+  block:
+    - name: Apply the role to {{ refused_case }}
+      ansible.builtin.include_role:
+        name: countersign
+      vars:
+        countersign_users: "{{ refused_users }}"
+
+    - name: Fail as the role accepted {{ refused_case }}
+      ansible.builtin.fail:
+        msg: "{{ refused_case }} did not fail the role"
+
+  rescue:
+    - name: Assert the error for {{ refused_case }}
+      ansible.builtin.assert:
+        that:
+          - ansible_failed_task.name is search(refused_task)
+          - ansible_failed_result | to_json is search(refused_message)
+        fail_msg: "{{ ansible_failed_task.name }}: {{ ansible_failed_result }}"

@@ -1,0 +1,24 @@
+---
+- name: Assert that each countersign config has a step type and only absolute paths
+  ansible.builtin.assert:
+    that:
+      - item.config | length > 0
+      - item.config.values() | sum(attribute='paths', start=[]) | reject('match', '/') | length == 0
+    fail_msg: "countersign_users: config of {{ item.name }} needs env-write or file-write, each with a list of absolute paths"
+    quiet: true
+  loop: "{{ countersign_users | selectattr('config', 'defined') }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Install git
+  become: true
+  ansible.builtin.apt:
+    name: git
+    state: present
+
+- name: Install countersign per user
+  ansible.builtin.include_tasks: user.yaml
+  loop: "{{ countersign_users }}"
+  loop_control:
+    loop_var: countersign_user
+    label: "{{ countersign_user.name }}"

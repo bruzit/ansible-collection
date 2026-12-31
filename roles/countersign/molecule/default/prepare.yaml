@@ -1,0 +1,50 @@
+---
+- name: Prepare
+  ansible.builtin.import_playbook: ../../../../.config/molecule/prepare.yaml
+
+- name: Seed the users
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Install acl, ca-certificates and git
+      ansible.builtin.apt:
+        name:
+          - acl
+          - ca-certificates
+          - git
+        state: present
+
+    - name: Create the users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        shell: /bin/bash
+      loop:
+        - alice
+        - bob
+        - carol
+
+    - name: Create the target directory of alice
+      become: true
+      become_user: alice
+      ansible.builtin.file:
+        path: ~/foo
+        state: directory
+        mode: "0755"
+
+    - name: Seed a manual install of bob, detached on an old v0, from the old URL
+      become: true
+      become_user: bob
+      ansible.builtin.shell: |
+        set -e
+        git clone -q https://github.com/bruzit/claude-tools ~/.local/share/claude-tools
+        cd ~/.local/share/claude-tools
+        git remote set-url origin https://github.com/bruzit/claude-plugins
+        git tag -f v0 v0.16.0
+        git checkout -q --detach v0
+        mkdir -p ~/.local/bin ~/.config/countersign
+        ln -s "$PWD/scripts/countersign/countersign" ~/.local/bin/
+        echo 'env-write: {paths: ["/home/bob/foo/.env"]}  # by hand' >~/.config/countersign/config.yaml
+      args:
+        creates: ~/.local/share/claude-tools
