@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.129.1](https://github.com/bruzit/ansible-collection/compare/v0.129.0...v0.129.1) (2026-12-31)
+
+### Bug Fixes
+
+* refuse hidden untracked files and a v0 branch in the countersign clone ([3092af1](https://github.com/bruzit/ansible-collection/commit/3092af1d6a30cde704e8d86bd660dfcb385b7399))
+
 ## [0.129.0](https://github.com/bruzit/ansible-collection/compare/v0.128.1...v0.129.0) (2026-12-31)
 
 ### Features
