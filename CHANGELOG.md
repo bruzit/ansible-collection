@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.128.1](https://github.com/bruzit/ansible-collection/compare/v0.128.0...v0.128.1) (2026-12-31)
+
+### Bug Fixes
+
+* keep the order of widelands add-ons ([cccd56e](https://github.com/bruzit/ansible-collection/commit/cccd56e6042b865a7ed61acfa2f567492585bea6))
+
 ## [0.128.0](https://github.com/bruzit/ansible-collection/compare/v0.127.0...v0.128.0) (2026-12-30)
 
 ### Features
