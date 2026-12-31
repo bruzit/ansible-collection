@@ -44,6 +44,9 @@
   become: true
   become_user: carol
   ansible.builtin.shell:  # noqa: command-instead-of-module
-    cmd: git reset -q --hard v0 && git clean -qfd
+    cmd: |
+      git config --unset status.showUntrackedFiles
+      git branch -qD v0
+      git reset -q --hard refs/tags/v0 && git clean -qfd
     chdir: ~/.local/share/claude-tools
   changed_when: true

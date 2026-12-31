@@ -18,7 +18,9 @@
       failed_when: countersign_changes.rc != 0 or countersign_changes.stdout | length > 0
       check_mode: false
       loop:
-        - [status, --porcelain]
+        - [status, --porcelain, --untracked-files=all]
+        # git checks out a branch v0 instead of the tag
+        - [branch, --list, v0]
         - [log, --oneline, HEAD, --not, --branches, --remotes, --tags]
       loop_control:
         label: "{{ item | first }}"
