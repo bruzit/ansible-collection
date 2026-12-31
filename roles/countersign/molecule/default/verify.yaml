@@ -188,6 +188,12 @@
             - name: an untracked file
               make: echo mine >foo
               message: \?\? foo
+            - name: an untracked file hidden by the git config
+              make: git config status.showUntrackedFiles no && echo mine >foo
+              message: \?\? foo
+            - name: a branch named like the tag
+              make: git branch v0
+              message: v0
             - name: a commit on no branch
               make: git -c user.name=Carol -c user.email=carol@example.com commit -q --allow-empty -m mine
               message: mine
