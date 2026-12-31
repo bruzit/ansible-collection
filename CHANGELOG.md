@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.129.0](https://github.com/bruzit/ansible-collection/compare/v0.128.1...v0.129.0) (2026-12-31)
+
+### Features
+
+* add countersign role ([b8d79b9](https://github.com/bruzit/ansible-collection/commit/b8d79b981195fc8df0018813bd74c5da4f8139d6))
+
 ## [0.128.1](https://github.com/bruzit/ansible-collection/compare/v0.128.0...v0.128.1) (2026-12-31)
 
 ### Bug Fixes
