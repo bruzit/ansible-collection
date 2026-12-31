@@ -1,0 +1,44 @@
+---
+argument_specs:
+  main:
+    short_description: Install countersign from the latest claude-tools release per user, optionally with its config.
+    description:
+      - Clones C(https://github.com/bruzit/claude-tools) at the tag C(v0), which moves with every release, to
+        C(~/.local/share/claude-tools) and links C(~/.local/bin/countersign) to it. Each run updates the clone.
+      - A clone with changed or untracked files, or commits on no branch or tag, fails the role and stays as it is.
+      - Never runs C(countersign) or C(bw). A running C(countersign serve) keeps the old version until the user restarts it.
+    options:
+      countersign_users:
+        type: list
+        elements: dict
+        default: []
+        description: Users who get C(countersign).
+        options:
+          name:
+            type: str
+            required: true
+            description: User name.
+          config:
+            type: dict
+            description:
+              - Content of C(~/.config/countersign/config.yaml) (mode C(0600)), replaces an existing file. Unset leaves it alone.
+              - At least one step type; without a step type its plans are refused.
+            options:
+              env-write:
+                type: dict
+                description: C(.env) files that plans may write.
+                options:
+                  paths:
+                    type: list
+                    elements: str
+                    required: true
+                    description: Absolute paths; C(*), C(?) and C([…]) do not match a slash.
+              file-write:
+                type: dict
+                description: Files of one secret, such as private keys, that plans may write.
+                options:
+                  paths:
+                    type: list
+                    elements: str
+                    required: true
+                    description: Absolute paths; C(*), C(?) and C([…]) do not match a slash.

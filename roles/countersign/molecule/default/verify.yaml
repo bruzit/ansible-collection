@@ -1,0 +1,225 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: true
+
+  tasks:
+    - name: Read the clone and the link per user
+      become: true
+      become_user: "{{ item }}"
+      ansible.builtin.shell: |
+        set -e
+        cd ~/.local/share/claude-tools
+        git remote get-url origin
+        git rev-parse HEAD 'v0^{commit}' 'v0.16.0^{commit}'
+        git status --porcelain
+        readlink ~/.local/bin/countersign
+      loop:
+        - alice
+        - bob
+      register: countersign_clones
+      changed_when: false
+
+    - name: Assert a clean clone at the current v0 and the link per user
+      ansible.builtin.assert:
+        that:
+          - item.stdout_lines | length == 5
+          - item.stdout_lines[0] == 'https://github.com/bruzit/claude-tools'
+          - item.stdout_lines[1] == item.stdout_lines[2]
+          - item.stdout_lines[1] != item.stdout_lines[3]
+          - item.stdout_lines[4] == '/home/' ~ item.item ~ '/.local/share/claude-tools/scripts/countersign/countersign'
+      loop: "{{ countersign_clones.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Stat the config of alice
+      become: true
+      ansible.builtin.stat:
+        path: "/home/alice/.config/countersign{{ item }}"
+      loop:
+        - ""
+        - /config.yaml
+      register: countersign_config_stat
+
+    - name: Assert only alice can read the config
+      ansible.builtin.assert:
+        that:
+          - countersign_config_stat.results | map(attribute='stat.mode') | list == ['0700', '0600']
+          - countersign_config_stat.results | map(attribute='stat.pw_name') | unique == ['alice']
+
+    - name: Submit a plan for a path
+      become: true
+      become_user: alice
+      ansible.builtin.shell: plan=$(mktemp) && printf %s "$PLAN" >"$plan" && ~/.local/bin/countersign submit "$plan"
+      environment:
+        PLAN: |
+          version: 1
+          title: Write foo
+          steps:
+            - id: foo
+              op: env-write
+              path: {{ item }}
+              values: {FOO: {literal: bar}}
+      loop:
+        - /home/alice/foo/.env
+        - /home/alice/bar/.env
+      register: countersign_submit
+      changed_when: false
+      failed_when: false
+
+    - name: Assert countersign runs and applies the config
+      ansible.builtin.assert:
+        that:
+          - countersign_submit.results[0].rc == 0
+          - countersign_submit.results[0].stdout is match('[0-9a-f]{8}$')
+          - countersign_submit.results[1].rc == 1
+          - "'does not allow this path' in countersign_submit.results[1].stderr"
+        fail_msg: "{{ countersign_submit.results | map(attribute='stderr') | list }}"
+
+    - name: Read the config of bob, who has none in the variable
+      become: true
+      ansible.builtin.slurp:
+        src: /home/bob/.config/countersign/config.yaml
+      register: countersign_config_bob
+
+    - name: Assert the config of bob is untouched
+      ansible.builtin.assert:
+        that: >-
+          countersign_config_bob.content | b64decode == 'env-write: {paths: ["/home/bob/foo/.env"]}  # by hand' ~ '\n'
+
+    - name: Refuse an invalid config
+      ansible.builtin.include_tasks: tasks/refused.yaml
+      vars:
+        refused_case: "{{ item.name }}"
+        refused_users:
+          - name: alice
+            config: "{{ item.config }}"
+        refused_task: "{{ item.task }}"
+        refused_message: "{{ item.message }}"
+      loop:
+        - name: a relative path
+          config: {env-write: {paths: [foo/.env]}}
+          task: Assert that each countersign config
+          message: absolute paths
+        - name: an empty config
+          config: {}
+          task: Assert that each countersign config
+          message: needs env-write or file-write
+        - name: a text instead of a list
+          config: {env-write: {paths: /home/alice/foo/.env}}
+          task: Assert that each countersign config
+          message: list
+        - name: an unknown step type
+          config: {foo: {paths: [/home/alice/foo/.env]}}
+          task: Validating arguments
+          message: foo
+        - name: a step type without paths
+          config: {env-write: {}}
+          task: Validating arguments
+          message: paths
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Read the config of alice after the refusals
+      become: true
+      ansible.builtin.slurp:
+        src: /home/alice/.config/countersign/config.yaml
+      register: countersign_config_alice
+
+    - name: Assert the config of alice is unchanged
+      ansible.builtin.assert:
+        that: countersign_config_alice.content | b64decode | from_yaml == countersign_users[0].config
+
+    - name: Create a repository with the tag v0
+      become: true
+      become_user: carol
+      ansible.builtin.shell: |
+        set -e
+        git init -q ~/upstream
+        cd ~/upstream
+        git config user.name Carol
+        git config user.email carol@example.com
+        mkdir -p scripts/countersign
+        echo 1 >README.md
+        install -m 0755 /dev/null scripts/countersign/countersign
+        git add .
+        git commit -qm 1
+        git tag v0
+      args:
+        creates: ~/upstream
+
+    - name: Follow the moving tag of a local repository
+      vars:
+        countersign_repository: file:///home/carol/upstream
+      block:
+        - name: Install from the repository
+          ansible.builtin.include_role:
+            name: countersign
+          vars:
+            countersign_users: &carol
+              - name: carol
+
+        - name: Look for a config of carol
+          become: true
+          ansible.builtin.stat:
+            path: /home/carol/.config/countersign
+          register: countersign_config_carol
+
+        - name: Assert the install changed the clone and wrote no config
+          ansible.builtin.assert:
+            that:
+              - countersign_cloned is changed
+              - not countersign_config_carol.stat.exists
+
+        - name: Move the tag
+          become: true
+          become_user: carol
+          ansible.builtin.shell:
+            cmd: echo 2 >README.md && echo upstream >foo && git add . && git commit -qm 2 && git tag -f v0
+            chdir: ~/upstream
+          changed_when: true
+
+        - name: Refuse local changes while an update waits
+          ansible.builtin.include_tasks: tasks/local_changes.yaml
+          loop:
+            - name: a changed file
+              make: echo mine >README.md
+              message: M README.md
+            - name: an untracked file
+              make: echo mine >foo
+              message: \?\? foo
+            - name: a commit on no branch
+              make: git -c user.name=Carol -c user.email=carol@example.com commit -q --allow-empty -m mine
+              message: mine
+          loop_control:
+            loop_var: change
+            label: "{{ change.name }}"
+
+        - name: Update to the moved tag
+          ansible.builtin.include_role:
+            name: countersign
+          vars:
+            countersign_users: *carol
+
+        - name: Read the updated clone
+          become: true
+          become_user: carol
+          ansible.builtin.shell: cat ~/.local/share/claude-tools/README.md && git -C ~/upstream rev-parse v0
+          register: countersign_updated
+          changed_when: false
+
+        - name: Assert the clone follows the tag
+          ansible.builtin.assert:
+            that:
+              - countersign_cloned is changed
+              - countersign_updated.stdout_lines == ['2', countersign_cloned.after]
+
+        - name: Apply the role again without a move
+          ansible.builtin.include_role:
+            name: countersign
+          vars:
+            countersign_users: *carol
+
+        - name: Assert nothing changed
+          ansible.builtin.assert:
+            that: countersign_cloned is not changed

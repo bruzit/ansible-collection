@@ -1,0 +1,5 @@
+---
+dependencies:
+  - role: bruzit.ansible.bitwarden_cli
+  - role: bruzit.ansible.jq
+  - role: bruzit.ansible.yq

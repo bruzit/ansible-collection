@@ -1,0 +1,3 @@
+---
+countersign_repository: https://github.com/bruzit/claude-tools
+countersign_clone: ~/.local/share/claude-tools
