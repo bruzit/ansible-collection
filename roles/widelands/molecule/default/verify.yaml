@@ -27,7 +27,7 @@
           [global]
           display_flags="111"
           edge_scrolling="true"
-          addons="foo.wad:true,formerly_official_maps.wad:true,no-stats-till-spied.wad:true,perma-resi.wad:true,stronger-trading-outpost.wad:true,royal.wad:true,pioneer-post.wad:true,boss-village.wad:true,basic-outpost.wad:true"
+          addons="foo.wad:true,royal.wad:true,formerly_official_maps.wad:true,no-stats-till-spied.wad:true,perma-resi.wad:true,stronger-trading-outpost.wad:true,pioneer-post.wad:true,boss-village.wad:true,basic-outpost.wad:true"
           maximized="true"
           dock_windows_to_edges="true"
           panel_snap_distance="10"

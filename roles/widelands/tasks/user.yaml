@@ -104,7 +104,7 @@
     value: '"{{ item.value }}"'
     no_extra_spaces: true
     mode: "0644"
-  loop: "{{ widelands_options | combine({'addons': (widelands_kept + widelands_wanted) | join(',')}) | dict2items }}"
+  loop: "{{ widelands_options | combine({'addons': (widelands_kept + widelands_wanted) | unique | join(',')}) | dict2items }}"
   loop_control:
     label: "{{ item.key }}"
   when: widelands_running.rc == 1
@@ -113,4 +113,4 @@
     widelands_current: >-
       {{ (widelands_config.content | default('') | b64decode | regex_findall('(?m)^addons="(.*)"$') | first | default('')).split(',') }}
     widelands_kept: >-
-      {{ widelands_current | select | reject('in', widelands_wanted + (widelands_addons | map('regex_replace', '$', ':false') | list)) | list }}
+      {{ widelands_current | select | map('regex_replace', '^(' ~ widelands_addons | join('|') ~ '):false$', '\1:true') | list }}
