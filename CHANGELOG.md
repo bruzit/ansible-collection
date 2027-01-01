@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.129.2](https://github.com/bruzit/ansible-collection/compare/v0.129.1...v0.129.2) (2027-01-01)
+
+### Bug Fixes
+
+* **rsnapshot:** back up daily while weekly and monthly have nothing to rotate ([409510a](https://github.com/bruzit/ansible-collection/commit/409510a3b20877ba699c4cb348b1dc9193ce6f9a))
+
 ## [0.129.1](https://github.com/bruzit/ansible-collection/compare/v0.129.0...v0.129.1) (2026-12-31)
 
 ### Bug Fixes
