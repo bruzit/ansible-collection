@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply the Ansible playbook of this host weekly
+
+[Timer]
+OnCalendar=Sun *-*-* 02:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

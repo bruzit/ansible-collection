@@ -1,0 +1,84 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Verify the systemd units
+      ansible.builtin.command: systemd-analyze verify /etc/systemd/system/ansible-pull.service /etc/systemd/system/ansible-pull.timer
+      register: ansible_pull_verify
+      changed_when: false
+      failed_when: ansible_pull_verify.rc != 0 or 'ansible-pull' in ansible_pull_verify.stderr
+
+    - name: Stat the environment
+      ansible.builtin.stat:
+        path: /etc/ansible-pull.env
+      register: ansible_pull_env
+
+    # The shell reads the quoted values as systemd does
+    - name: Run as the service does
+      ansible.builtin.shell: &run |
+        set -ae
+        . /etc/ansible-pull.env
+        $(sed -n 's/^ExecStart=//p' /etc/systemd/system/ansible-pull.service)
+      changed_when: true
+
+    - name: Push a change and leave a local one in the checkout
+      ansible.builtin.shell: |
+        set -e
+        sed -i 's/0600/0640/' /srv/foo/site.yaml
+        git -C /srv/foo commit -qam 2
+        echo broken >/var/lib/ansible-pull/repository/site.yaml
+      changed_when: true
+
+    - name: Leave the checkout as an interrupted clone does
+      ansible.builtin.command: git -C /var/lib/ansible-pull/repository update-ref -d refs/remotes/origin/main  # noqa: command-instead-of-module
+      changed_when: true
+
+    - name: Run again
+      ansible.builtin.shell: *run
+      changed_when: true
+
+    - name: Stat the results
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      loop:
+        - "/srv/{{ inventory_hostname }}"
+        - /srv/other
+      register: ansible_pull_stat
+
+    - name: Read the result and the heartbeat
+      ansible.builtin.slurp:
+        src: "{{ item }}"
+      loop:
+        - "/srv/{{ inventory_hostname }}"
+        - /var/lib/prometheus/node-exporter/ansible_pull.prom
+      register: ansible_pull_files
+
+    - name: Assert the pushed playbook ran on this host only, with the environment
+      ansible.builtin.assert:
+        that:
+          - ansible_pull_env.stat.mode == '0600'
+          - ansible_pull_stat.results[0].stat.mode == '0640'
+          - not ansible_pull_stat.results[1].stat.exists
+          - ansible_pull_files.results[0].content | b64decode == inventory_hostname ~ ' ' ~ ansible_pull_environment.FOO
+          - ansible_pull_files.results[1].content | b64decode is match('ansible_pull_last_success_timestamp_seconds \d+\n$')
+
+    - name: Break the playbook and remove the heartbeat
+      ansible.builtin.shell: |
+        set -e
+        echo broken >/srv/foo/site.yaml
+        git -C /srv/foo commit -qam 3
+        rm /var/lib/prometheus/node-exporter/ansible_pull.prom
+      changed_when: true
+
+    - name: Run the broken playbook
+      ansible.builtin.shell: *run
+      register: ansible_pull_broken
+      changed_when: true
+      failed_when: ansible_pull_broken.rc == 0
+
+    - name: Assert a failed run leaves no heartbeat
+      ansible.builtin.command: test ! -e /var/lib/prometheus/node-exporter/ansible_pull.prom
+      changed_when: false

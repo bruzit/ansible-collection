@@ -1,0 +1,28 @@
+#!/bin/bash
+# Applies site.yaml of the repository $1 to the inventory host $2, this machine, then writes the heartbeat
+set -euo pipefail
+
+checkout=/var/lib/ansible-pull/repository
+textfile=/var/lib/prometheus/node-exporter
+export ANSIBLE_COLLECTIONS_PATH=/var/lib/ansible-pull/collections
+
+# The second test fails after an interrupted clone
+if [ "$(git -C "$checkout" remote get-url origin 2>/dev/null)" != "$1" ] ||
+  ! git -C "$checkout" rev-parse --quiet --verify '@{upstream}' >/dev/null; then
+  rm -rf "$checkout"
+  git clone --quiet "$1" "$checkout"
+fi
+cd "$checkout"
+git fetch --quiet origin
+git reset --quiet --hard '@{upstream}'
+git log -1 --format='Applying %H %s'
+
+# After a shutdown in the middle of an earlier run
+DEBIAN_FRONTEND=noninteractive dpkg --configure -a || true
+
+ansible-galaxy collection install --no-deps --force -r requirements.yaml
+ansible-playbook -c local -l "$2" site.yaml
+
+mkdir -p "$textfile"
+printf 'ansible_pull_last_success_timestamp_seconds %s\n' "$(date +%s)" >"$textfile/ansible_pull.prom.tmp"
+mv "$textfile/ansible_pull.prom.tmp" "$textfile/ansible_pull.prom"

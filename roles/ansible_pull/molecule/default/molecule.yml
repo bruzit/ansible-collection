@@ -1,0 +1,17 @@
+---
+provisioner:
+  playbooks:
+    prepare: prepare.yaml
+  inventory:
+    group_vars:
+      all:
+        ansible_pull_url: file:///srv/foo
+        ansible_pull_environment:
+          FOO: 'a ''b'' "c" $d \e #f'
+          BAR: ""
+
+# Older releases ship an ansible-core the collection does not support
+platforms:
+  - name: ubuntu-26
+    image: docker.io/library/ubuntu:26.04
+    pre_build_image: true

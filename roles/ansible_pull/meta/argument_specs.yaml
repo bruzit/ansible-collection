@@ -1,0 +1,26 @@
+---
+argument_specs:
+  main:
+    short_description: Let a host apply its own playbook from Git, weekly and on demand.
+    description:
+      - C(ansible-pull.timer) starts C(ansible-pull.service) on Sundays at 02:00, or after the next boot if the host was off.
+        On demand - C(systemctl start ansible-pull). A failed run is not retried.
+      - As root, C(/usr/local/sbin/ansible-pull-run) fetches the default branch of O(ansible_pull_url) to
+        C(/var/lib/ansible-pull/repository), installs its C(requirements.yaml) and applies its C(site.yaml) with a
+        local connection, limited to C(inventory_hostname). It replaces the command C(ansible-pull), which can't
+        install collections first.
+      - After a success it writes C(ansible_pull_last_success_timestamp_seconds) to
+        C(/var/lib/prometheus/node-exporter/ansible_pull.prom) for a textfile collector, see C(bruzit.ansible.alloy).
+      - Whoever can push to the default branch, or to what C(requirements.yaml) installs, is root on the host.
+      - Without C(become_user), tasks run as root, not as a connecting user.
+    options:
+      ansible_pull_url:
+        type: str
+        required: true
+        description: Git repository, readable without credentials, e.g. C(https://github.com/example/infra).
+      ansible_pull_environment:
+        type: dict
+        default: {}
+        description:
+          - Environment variables of the run, e.g. secrets the playbook looks up. Kept in C(/etc/ansible-pull.env),
+            readable only by root. One line per value.

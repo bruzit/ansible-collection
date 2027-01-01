@@ -1,0 +1,15 @@
+[Unit]
+Description=Apply the Ansible playbook of this host from Git
+Wants=network-online.target
+# Updates after boot hold the apt lock
+After=network-online.target apt-daily.service apt-daily-upgrade.service
+
+[Service]
+Type=oneshot
+# Sets HOME
+User=root
+EnvironmentFile=/etc/ansible-pull.env
+ExecStart=/usr/local/sbin/ansible-pull-run {{ ansible_pull_url }} {{ inventory_hostname }}
+TimeoutStartSec=90min
+Nice=19
+IOSchedulingClass=idle
