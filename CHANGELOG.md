@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.131.0](https://github.com/bruzit/ansible-collection/compare/v0.130.0...v0.131.0) (2027-01-01)
+
+### Features
+
+* **alloy:** label metrics and logs with the tier ([96a31fa](https://github.com/bruzit/ansible-collection/commit/96a31fa6076e60e915b4b3bc9fe0f8b4a32bc385))
+
 ## [0.130.0](https://github.com/bruzit/ansible-collection/compare/v0.129.2...v0.130.0) (2027-01-01)
 
 ### Features
