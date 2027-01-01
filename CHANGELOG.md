@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.130.0](https://github.com/bruzit/ansible-collection/compare/v0.129.2...v0.130.0) (2027-01-01)
+
+### Features
+
+* add ansible_pull role ([9394926](https://github.com/bruzit/ansible-collection/commit/9394926eb6fc98336978957b9ca9319df9c4642c))
+
+### Bug Fixes
+
+* let roles claude and molecule run as a user other than the connecting one ([b75db0a](https://github.com/bruzit/ansible-collection/commit/b75db0abec2e49033affadf81d29e0818d7c6860))
+
 ## [0.129.2](https://github.com/bruzit/ansible-collection/compare/v0.129.1...v0.129.2) (2027-01-01)
 
 ### Bug Fixes
