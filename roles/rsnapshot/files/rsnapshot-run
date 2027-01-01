@@ -6,8 +6,9 @@ conf=/etc/rsnapshot.conf
 textfile=/var/lib/prometheus/node-exporter
 root=$(awk -F'\t' '$1 == "snapshot_root" { print $2 }' "$conf")
 
-[ "$(date +%d)" != 01 ] || rsnapshot monthly
-[ "$(date +%u)" != 7 ] || rsnapshot weekly
+# rsnapshot fails to rotate a level while the one below is not full yet; index = retain - 1 in rsnapshot.conf
+[ "$(date +%d)" != 01 ] || [ ! -d "${root}weekly.3" ] || rsnapshot monthly
+[ "$(date +%u)" != 7 ] || [ ! -d "${root}daily.6" ] || rsnapshot weekly
 rsnapshot daily
 
 while IFS=$'\t' read -r _ src dest; do

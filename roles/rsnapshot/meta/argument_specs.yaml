@@ -5,7 +5,8 @@ argument_specs:
     description:
       - Writes C(/etc/rsnapshot.conf) - retain 7 daily, 4 weekly, 12 monthly, C(link_dest) - and runs
         C(/usr/local/sbin/rsnapshot-run) by C(rsnapshot.timer) at 05:30, after the mount of O(rsnapshot_root).
-      - C(rsnapshot-run) runs C(monthly) on the 1st, C(weekly) on Sundays, then C(daily); compares the newest file
+      - C(rsnapshot-run) runs C(monthly) on the 1st and C(weekly) on Sundays, each once the level below is full, then C(daily);
+        compares the newest file
         older than 10 minutes of each backup point with its copy in C(daily.0); then writes
         C(rsnapshot_last_success_timestamp_seconds) to C(/var/lib/prometheus/node-exporter/rsnapshot.prom) for a
         textfile collector, see C(bruzit.ansible.alloy).
