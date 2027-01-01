@@ -9,8 +9,30 @@
       ansible.builtin.command: rsnapshot -c /etc/rsnapshot.conf configtest
       changed_when: false
 
-    - name: Run a backup as the service does
+    - name: Create the directory of the fake date
+      ansible.builtin.file:
+        path: /root/bin
+        state: directory
+        mode: "0755"
+
+    # Sunday the 1st: weekly and monthly are due, first with nothing to rotate
+    - name: Fake the date
+      ansible.builtin.copy:
+        content: |
+          #!/bin/bash
+          case "$1" in
+            +%d) echo 01 ;;
+            +%u) echo 7 ;;
+            *) exec /usr/bin/date "$@" ;;
+          esac
+        dest: /root/bin/date
+        mode: "0755"
+
+    - name: Run backups as the service does until every level rotates
       ansible.builtin.command: /usr/local/sbin/rsnapshot-run
+      environment:
+        PATH: /root/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      loop: "{{ range(12) | list }}"
       changed_when: true
 
     - name: Verify the systemd units
@@ -21,7 +43,8 @@
 
     - name: Stat the copy
       ansible.builtin.stat:
-        path: /srv/backup/daily.0/data/foo
+        path: "/srv/backup/{{ item }}.0/data/foo"
+      loop: [daily, weekly, monthly]
       register: rsnapshot_copy
 
     - name: Read the heartbeat
@@ -32,5 +55,5 @@
     - name: Assert the backup
       ansible.builtin.assert:
         that:
-          - rsnapshot_copy.stat.exists
+          - rsnapshot_copy.results | map(attribute='stat.exists') is all
           - rsnapshot_heartbeat.content | b64decode is match('rsnapshot_last_success_timestamp_seconds \d+\n$')
