@@ -25,6 +25,10 @@ prometheus.relabel "scrub" {
 }
 
 prometheus.remote_write "default" {
+{% if alloy_tier %}
+  external_labels = {tier = "{{ alloy_tier }}"}
+
+{% endif %}
   endpoint {
     url = "{{ alloy_metrics_url }}"
 
@@ -69,6 +73,10 @@ loki.process "scrub" {
 }
 
 loki.write "default" {
+{% if alloy_tier %}
+  external_labels = {tier = "{{ alloy_tier }}"}
+
+{% endif %}
   endpoint {
     url = "{{ alloy_logs_url }}"
 
