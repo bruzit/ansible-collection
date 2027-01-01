@@ -1,6 +1,8 @@
 ---
 - name: Verify
   hosts: all
+  become: true
+  become_user: alice
 
   tasks:
     - name: Check Claude Code is installed
@@ -43,6 +45,7 @@
     - name: Check the bubblewrap profile parses
       when: claude_apparmor_stats.results[1].stat.exists
       become: true
+      become_user: root
       ansible.builtin.command: apparmor_parser -QK /etc/apparmor.d/bwrap
       changed_when: false
 

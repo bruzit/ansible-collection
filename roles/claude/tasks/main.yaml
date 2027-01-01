@@ -46,12 +46,14 @@
 
 - name: Install Claude Code image paste dependency
   become: true
+  become_user: root
   ansible.builtin.apt:
     name: wl-clipboard
     state: present
 
 - name: Install Claude Code sandbox dependencies
   become: true
+  become_user: root
   ansible.builtin.apt:
     name:
       - bubblewrap
@@ -72,6 +74,7 @@
 - name: Install the bubblewrap AppArmor profile
   when: claude_apparmor_abi.stat.exists and (claude_apparmor.content | default('') | b64decode | trim) == 'Y'
   become: true
+  become_user: root
   ansible.builtin.copy:
     src: bwrap
     dest: /etc/apparmor.d/bwrap
@@ -91,6 +94,7 @@
     - claude_apparmor_abi.stat.exists
     - (claude_apparmor.content | default('') | b64decode | trim) == 'Y'
   become: true
+  become_user: root
   block:
     - name: Create the directory of disabled AppArmor profiles
       ansible.builtin.file:
@@ -108,6 +112,7 @@
 - name: Install Claude Code voice dependencies
   when: claude_voice
   become: true
+  become_user: root
   ansible.builtin.apt:
     name:
       - sox
