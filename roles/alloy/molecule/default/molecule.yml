@@ -8,3 +8,4 @@ provisioner:
         alloy_logs_url: https://loki.example.com/loki/api/v1/push
         alloy_logs_username: "2000"
         alloy_token: foo-token
+        alloy_tier: foo

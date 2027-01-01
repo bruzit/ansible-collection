@@ -33,3 +33,7 @@ argument_specs:
         required: true
         no_log: true
         description: Basic auth password of both endpoints, e.g. a per-host token from a password manager lookup.
+      alloy_tier:
+        type: str
+        default: ""
+        description: Label C(tier) of all metrics and logs, e.g. C(prod); empty, no label.
