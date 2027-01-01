@@ -1,6 +1,7 @@
 ---
 - name: Install CA certificates
   become: true
+  become_user: root
   ansible.builtin.apt:
     name: ca-certificates
     state: present
